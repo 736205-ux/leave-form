@@ -35,7 +35,7 @@ input:focus{outline:none;border-color:#06C755}
 </div>
 <div class="foot"><div class="in"><button id="submit">✅ 送出登記 Submit</button><div id="msg"></div></div></div>
 <script>
-const LIFF_ID=new URLSearchParams(location.search).get('liffId')||'';
+const LIFF_ID=new URLSearchParams(location.search).get('liffId')||'2013290342-k6fw5ek1';
 const slots=[['day','全天 Full day'],['am','上午半天 AM'],['pm','下午半天 PM'],['hours','自訂小時 Hours']];
 const st={slot:'day'};
 const $=id=>document.getElementById(id);
@@ -58,11 +58,13 @@ function days(){const a=new Date($('start').value+'T00:00:00'),b=new Date($('end
 function draw(){const n=days(),note=n>1?'（共'+n+'天 / '+n+' days）':'';$('summary').textContent=cmd()+note+'\nLeave: '+fmt($('start').value)+($('end').value>$('start').value?' - '+fmt($('end').value):'')+' '+{day:'Full day',am:'AM',pm:'PM',hours:($('hours').value||'?')+' hours'}[st.slot]+($('reason').value.trim()?' '+$('reason').value.trim():'')}
 draw();
 let liffReady=false;
-if(window.liff&&LIFF_ID){liff.init({liffId:LIFF_ID}).then(()=>{liffReady=true}).catch(()=>{})}
+const liffInit=(window.liff&&LIFF_ID)?liff.init({liffId:LIFF_ID}).then(()=>{liffReady=true}).catch(()=>{}):Promise.resolve();
 $('submit').onclick=async()=>{
  if(st.slot==='hours'&&!($('hours').value>0)){$('msg').textContent='請先填幾個小時 Please enter hours';$('hours').focus();return}
- const text=cmd();
+ const text=cmd();$('submit').disabled=true;$('msg').textContent='送出中… Sending…';
+ await liffInit;
  if(liffReady&&liff.isInClient()){try{await liff.sendMessages([{type:'text',text}]);$('msg').textContent='✅ 已送出 Sent，關閉中…';setTimeout(()=>liff.closeWindow(),600);return}catch(e){}}
+ $('submit').disabled=false;
  try{await navigator.clipboard.writeText(text);$('msg').textContent='✅ 已複製 Copied，貼到群組送出就登記：'+text}
  catch(e){$('msg').textContent='請複製這句貼到群組 Copy & paste to group：'+text}
 };
