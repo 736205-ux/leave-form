@@ -54,7 +54,8 @@ function fmt(d){const p=d.split('-');return Number(p[1])+'/'+Number(p[2])}
 function slotText(){return {day:'全天',am:'上午半天',pm:'下午半天',hours:($('hours').value||'?')+'小時'}[st.slot]}
 function cmd(){const range=$('end').value>$('start').value?fmt($('start').value)+'-'+fmt($('end').value):fmt($('start').value);
 return '請假 '+range+' '+slotText()+($('reason').value.trim()?' '+$('reason').value.trim():'')}
-function draw(){$('summary').textContent=cmd()+'\nLeave: '+fmt($('start').value)+($('end').value>$('start').value?' - '+fmt($('end').value):'')+' '+{day:'Full day',am:'AM',pm:'PM',hours:($('hours').value||'?')+' hours'}[st.slot]+($('reason').value.trim()?' '+$('reason').value.trim():'')}
+function days(){const a=new Date($('start').value+'T00:00:00'),b=new Date($('end').value+'T00:00:00');return Math.round((b-a)/86400000)+1}
+function draw(){const n=days(),note=n>1?'（共'+n+'天 / '+n+' days）':'';$('summary').textContent=cmd()+note+'\nLeave: '+fmt($('start').value)+($('end').value>$('start').value?' - '+fmt($('end').value):'')+' '+{day:'Full day',am:'AM',pm:'PM',hours:($('hours').value||'?')+' hours'}[st.slot]+($('reason').value.trim()?' '+$('reason').value.trim():'')}
 draw();
 let liffReady=false;
 if(window.liff&&LIFF_ID){liff.init({liffId:LIFF_ID}).then(()=>{liffReady=true}).catch(()=>{})}
