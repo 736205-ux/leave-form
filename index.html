@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>請假登記</title>
+<title>請假登記 Leave</title>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f4f6f4;color:#222}
@@ -23,23 +23,21 @@ input:focus{outline:none;border-color:#06C755}
 #submit:active{transform:scale(.98);background:#05a648}
 #msg{text-align:center;color:#06a34a;font-size:14px;margin-top:8px;min-height:18px}
 </style></head><body><div class="wrap">
-<h1>🏖️ 請假登記</h1><div class="sub">點哪個、哪個立刻變綠。選完按送出，群組只會出現 3 個月清單一則。</div>
-<div class="card"><div class="lab">① 假別</div><div class="grid" id="types"></div></div>
-<div class="card"><div class="lab">② 日期</div>
-<div class="row"><div>開始<input type="date" id="start"></div><div>結束<input type="date" id="end"></div></div>
-<div style="margin-top:8px"><button class="opt on" id="same" style="width:100%">只請同一天（結束＝開始）</button></div></div>
-<div class="card"><div class="lab">③ 時段</div><div class="grid" id="slots"></div>
-<div id="hoursBox" style="display:none;margin-top:10px"><input type="number" id="hours" min="0.5" max="24" step="0.5" placeholder="幾個小時？例如 2.5"></div>
-<div class="sub" style="margin:10px 0 0">常日班 8:30-12:30／13:30-17:30・輪班 7:30／19:30</div></div>
-<div class="card"><div class="lab">④ 事由（可不填）</div><input type="text" id="reason" maxlength="100" placeholder="例如：出國旅遊、跨年啦"></div>
-<div class="card"><div class="lab">確認內容</div><div class="summary" id="summary"></div></div>
+<h1>🏖️ 請假登記 Leave</h1><div class="sub">點哪個、哪個立刻變綠 Tap to select. 選完按送出 Submit，群組只會出現 3 個月清單一則。</div>
+<div class="card"><div class="lab">① 日期 Date</div>
+<div class="row"><div>開始 Start<input type="date" id="start"></div><div>結束 End<input type="date" id="end"></div></div>
+<div style="margin-top:8px"><button class="opt on" id="same" style="width:100%">只請同一天 Same day（結束＝開始 End = Start）</button></div></div>
+<div class="card"><div class="lab">② 時段 Time</div><div class="grid" id="slots"></div>
+<div id="hoursBox" style="display:none;margin-top:10px"><input type="number" id="hours" min="0.5" max="24" step="0.5" placeholder="幾個小時？Hours? 例如 e.g. 2.5"></div>
+<div class="sub" style="margin:10px 0 0">常日班 Day shift 8:30-12:30／13:30-17:30・輪班 Shift 7:30／19:30</div></div>
+<div class="card"><div class="lab">③ 事由 Reason（可不填 Optional）</div><input type="text" id="reason" maxlength="100" placeholder="例如 e.g.：出國旅遊、跨年啦"></div>
+<div class="card"><div class="lab">確認內容 Confirm</div><div class="summary" id="summary"></div></div>
 </div>
-<div class="foot"><div class="in"><button id="submit">✅ 送出登記</button><div id="msg"></div></div></div>
+<div class="foot"><div class="in"><button id="submit">✅ 送出登記 Submit</button><div id="msg"></div></div></div>
 <script>
 const LIFF_ID=new URLSearchParams(location.search).get('liffId')||'';
-const types=['特休','事假','病假','補休','公假','家庭照顧','婚假','喪假','其他'];
-const slots=[['day','全天'],['am','上午半天'],['pm','下午半天'],['shift730','輪班 7:30'],['shift1930','輪班 19:30'],['hours','自訂小時']];
-const st={type:'特休',slot:'day'};
+const slots=[['day','全天 Full day'],['am','上午半天 AM'],['pm','下午半天 PM'],['shift730','輪班 Shift 7:30'],['shift1930','輪班 Shift 19:30'],['hours','自訂小時 Hours']];
+const st={slot:'day'};
 const $=id=>document.getElementById(id);
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 $('start').value=today();$('end').value=today();
@@ -47,7 +45,7 @@ function mk(el,items,key){items.forEach(it=>{const v=Array.isArray(it)?it[0]:it,
 const b=document.createElement('button');b.className='opt'+(st[key]===v?' on':'');b.textContent=label;b.dataset.v=v;
 b.onclick=()=>{st[key]=v;[...el.children].forEach(x=>x.classList.toggle('on',x.dataset.v===v));
 $('hoursBox').style.display=st.slot==='hours'?'block':'none';draw()};el.appendChild(b)})}
-mk($('types'),types,'type');mk($('slots'),slots,'slot');
+mk($('slots'),slots,'slot');
 $('same').onclick=()=>{$('end').value=$('start').value;$('same').classList.add('on');draw()};
 ['start','end','reason','hours'].forEach(id=>$(id).addEventListener('input',()=>{
  if($('end').value<$('start').value)$('end').value=$('start').value;
@@ -55,16 +53,16 @@ $('same').onclick=()=>{$('end').value=$('start').value;$('same').classList.add('
 function fmt(d){const p=d.split('-');return Number(p[1])+'/'+Number(p[2])}
 function slotText(){return {day:'全天',am:'上午半天',pm:'下午半天',shift730:'輪班 7:30',shift1930:'輪班 19:30',hours:($('hours').value||'?')+'小時'}[st.slot]}
 function cmd(){const range=$('end').value>$('start').value?fmt($('start').value)+'-'+fmt($('end').value):fmt($('start').value);
-return '請假 '+st.type+' '+range+' '+slotText()+($('reason').value.trim()?' '+$('reason').value.trim():'')}
-function draw(){$('summary').textContent=cmd()}
+return '請假 '+range+' '+slotText()+($('reason').value.trim()?' '+$('reason').value.trim():'')}
+function draw(){$('summary').textContent=cmd()+'\nLeave: '+fmt($('start').value)+($('end').value>$('start').value?' - '+fmt($('end').value):'')+' '+{day:'Full day',am:'AM',pm:'PM',shift730:'Shift 7:30',shift1930:'Shift 19:30',hours:($('hours').value||'?')+' hours'}[st.slot]+($('reason').value.trim()?' '+$('reason').value.trim():'')}
 draw();
 let liffReady=false;
 if(window.liff&&LIFF_ID){liff.init({liffId:LIFF_ID}).then(()=>{liffReady=true}).catch(()=>{})}
 $('submit').onclick=async()=>{
- if(st.slot==='hours'&&!($('hours').value>0)){$('msg').textContent='請先填幾個小時';$('hours').focus();return}
+ if(st.slot==='hours'&&!($('hours').value>0)){$('msg').textContent='請先填幾個小時 Please enter hours';$('hours').focus();return}
  const text=cmd();
- if(liffReady&&liff.isInClient()){try{await liff.sendMessages([{type:'text',text}]);$('msg').textContent='✅ 已送出，關閉中…';setTimeout(()=>liff.closeWindow(),600);return}catch(e){}}
- try{await navigator.clipboard.writeText(text);$('msg').textContent='✅ 已複製，貼到群組送出就登記：'+text}
- catch(e){$('msg').textContent='請複製這句貼到群組：'+text}
+ if(liffReady&&liff.isInClient()){try{await liff.sendMessages([{type:'text',text}]);$('msg').textContent='✅ 已送出 Sent，關閉中…';setTimeout(()=>liff.closeWindow(),600);return}catch(e){}}
+ try{await navigator.clipboard.writeText(text);$('msg').textContent='✅ 已複製 Copied，貼到群組送出就登記：'+text}
+ catch(e){$('msg').textContent='請複製這句貼到群組 Copy & paste to group：'+text}
 };
 </script></body></html>
