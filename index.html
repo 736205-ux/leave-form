@@ -29,14 +29,14 @@ input:focus{outline:none;border-color:#06C755}
 <div style="margin-top:8px"><button class="opt on" id="same" style="width:100%">只請同一天 Same day（結束＝開始 End = Start）</button></div></div>
 <div class="card"><div class="lab">② 時段 Time</div><div class="grid" id="slots"></div>
 <div id="hoursBox" style="display:none;margin-top:10px"><input type="number" id="hours" min="0.5" max="24" step="0.5" placeholder="幾個小時？Hours? 例如 e.g. 2.5"></div>
-<div class="sub" style="margin:10px 0 0">常日班 Day shift 8:30-12:30／13:30-17:30・輪班 Shift 7:30／19:30</div></div>
+<div class="sub" style="margin:10px 0 0">常日班 Day shift 8:30-12:30／13:30-17:30</div></div>
 <div class="card"><div class="lab">③ 事由 Reason（可不填 Optional）</div><input type="text" id="reason" maxlength="100" placeholder="例如 e.g.：出國旅遊、跨年啦"></div>
 <div class="card"><div class="lab">確認內容 Confirm</div><div class="summary" id="summary"></div></div>
 </div>
 <div class="foot"><div class="in"><button id="submit">✅ 送出登記 Submit</button><div id="msg"></div></div></div>
 <script>
 const LIFF_ID=new URLSearchParams(location.search).get('liffId')||'';
-const slots=[['day','全天 Full day'],['am','上午半天 AM'],['pm','下午半天 PM'],['shift730','輪班 Shift 7:30'],['shift1930','輪班 Shift 19:30'],['hours','自訂小時 Hours']];
+const slots=[['day','全天 Full day'],['am','上午半天 AM'],['pm','下午半天 PM'],['hours','自訂小時 Hours']];
 const st={slot:'day'};
 const $=id=>document.getElementById(id);
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -51,10 +51,10 @@ $('same').onclick=()=>{$('end').value=$('start').value;$('same').classList.add('
  if($('end').value<$('start').value)$('end').value=$('start').value;
  $('same').classList.toggle('on',$('end').value===$('start').value);draw()}));
 function fmt(d){const p=d.split('-');return Number(p[1])+'/'+Number(p[2])}
-function slotText(){return {day:'全天',am:'上午半天',pm:'下午半天',shift730:'輪班 7:30',shift1930:'輪班 19:30',hours:($('hours').value||'?')+'小時'}[st.slot]}
+function slotText(){return {day:'全天',am:'上午半天',pm:'下午半天',hours:($('hours').value||'?')+'小時'}[st.slot]}
 function cmd(){const range=$('end').value>$('start').value?fmt($('start').value)+'-'+fmt($('end').value):fmt($('start').value);
 return '請假 '+range+' '+slotText()+($('reason').value.trim()?' '+$('reason').value.trim():'')}
-function draw(){$('summary').textContent=cmd()+'\nLeave: '+fmt($('start').value)+($('end').value>$('start').value?' - '+fmt($('end').value):'')+' '+{day:'Full day',am:'AM',pm:'PM',shift730:'Shift 7:30',shift1930:'Shift 19:30',hours:($('hours').value||'?')+' hours'}[st.slot]+($('reason').value.trim()?' '+$('reason').value.trim():'')}
+function draw(){$('summary').textContent=cmd()+'\nLeave: '+fmt($('start').value)+($('end').value>$('start').value?' - '+fmt($('end').value):'')+' '+{day:'Full day',am:'AM',pm:'PM',hours:($('hours').value||'?')+' hours'}[st.slot]+($('reason').value.trim()?' '+$('reason').value.trim():'')}
 draw();
 let liffReady=false;
 if(window.liff&&LIFF_ID){liff.init({liffId:LIFF_ID}).then(()=>{liffReady=true}).catch(()=>{})}
