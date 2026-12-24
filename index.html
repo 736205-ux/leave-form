@@ -33,6 +33,18 @@ input:focus{outline:none;border-color:#06C755}
 <div class="card"><div class="lab">③ 事由 Reason（可不填 Optional）</div><input type="text" id="reason" maxlength="100" placeholder="例如 e.g.：出國旅遊、跨年啦"></div>
 <div class="card"><div class="lab">確認內容 Confirm</div><div class="summary" id="summary"></div></div>
 </div>
+<div class="wrap" id="annWrap" style="display:none">
+<h1>📢 宣導確認 Announcement</h1><div class="sub">請詳讀下方內容，勾選後按送出登記。Please read carefully, tick the box, then Submit.</div>
+<div class="card"><div class="lab" id="annTitle"></div><div class="sub" id="annTitleEn"></div>
+<div class="sub" id="annCreator"></div><img id="annImg" style="display:none;width:100%;border-radius:12px;margin:8px 0">
+<div id="annText" style="white-space:pre-wrap;line-height:1.6"></div>
+<div id="annTextEn" style="white-space:pre-wrap;line-height:1.6;color:#555;margin-top:10px"></div>
+<div class="sub" id="annMedia" style="margin-top:10px"></div></div>
+<div class="card"><label style="display:flex;gap:10px;align-items:center;font-size:17px;cursor:pointer">
+<input type="checkbox" id="annRead" style="width:26px;height:26px;accent-color:#06C755">
+<span>✅ 我已詳讀以上宣導內容<br><small style="color:#666">I have read the announcement above</small></span></label></div>
+</div>
+<div class="foot" id="annFoot" style="display:none"><div class="in"><button id="annSubmit">✅ 送出登記 Submit</button><div id="annMsg"></div></div></div>
 <div class="foot"><div class="in"><button id="submit">✅ 送出登記 Submit</button><div id="msg"></div></div></div>
 <script>
 const LIFF_ID=new URLSearchParams(location.search).get('liffId')||'2013290342-k6fw5ek1';
@@ -68,4 +80,38 @@ $('submit').onclick=async()=>{
  try{await navigator.clipboard.writeText(text);$('msg').textContent='✅ 已複製 Copied，貼到群組送出就登記：'+text}
  catch(e){$('msg').textContent='請複製這句貼到群組 Copy & paste to group：'+text}
 };
+</script>
+<script>
+// v220 宣導確認表單分支：同一LIFF頁，帶ann參數顯示宣導、無參數維持請假表單原樣
+(function(){
+function params(){const q=new URLSearchParams(location.search);let st=q.get('liff.state');
+ if(st){try{const inner=new URLSearchParams(decodeURIComponent(st).replace(/^\?/,''));inner.forEach((v,k)=>{if(!q.has(k))q.set(k,v)})}catch(e){}}
+ return q}
+const q=params(),annId=q.get('ann');if(!annId)return;
+document.title='宣導確認 Announcement';
+document.querySelector('.wrap').style.display='none';
+document.querySelector('.foot').style.display='none';
+const $=id=>document.getElementById(id);
+$('annWrap').style.display='block';$('annFoot').style.display='block';
+$('annTitle').textContent='📢 '+(q.get('t')||'宣導單');
+$('annTitleEn').textContent=q.get('te')||'';
+$('annCreator').textContent=q.get('c')?('建立人 Creator：'+q.get('c')):'';
+$('annText').textContent=q.get('x')||'';
+$('annTextEn').textContent=q.get('xe')?('🌐 '+q.get('xe')):'';
+if(q.get('img')){$('annImg').src=q.get('img');$('annImg').style.display='block'}
+const n=Number(q.get('n')||0);
+$('annMedia').textContent=n?('附件 '+n+' 個（圖片/影片請回群組宣導卡查看）Attachments: '+n+' (see the card in the group)'):'';
+let ready=false;const init=(window.liff)?liff.init({liffId:'2013290342-k6fw5ek1'}).then(()=>{ready=true}).catch(()=>{}):Promise.resolve();
+$('annSubmit').onclick=async()=>{
+ if(!$('annRead').checked){$('annMsg').textContent='請先勾選「我已詳讀」Please tick the box first';return}
+ const text='宣導確認 '+annId+' '+(q.get('t')||'宣導單');
+ $('annSubmit').disabled=true;$('annMsg').textContent='送出中… Sending…';
+ await init;
+ if(ready&&liff.isInClient()){try{await liff.sendMessages([{type:'text',text}]);
+   $('annMsg').textContent='✅ 已送出登記 Done，關閉中…';setTimeout(()=>liff.closeWindow(),600);return}catch(e){}}
+ $('annSubmit').disabled=false;
+ try{await navigator.clipboard.writeText(text);$('annMsg').textContent='✅ 已複製 Copied，貼到群組送出就登記：'+text}
+ catch(e){$('annMsg').textContent='請複製這句貼到群組 Copy & paste to group：'+text}
+};
+})();
 </script></body></html>
