@@ -20,7 +20,7 @@
 <div id="dbg"></div></div></div>
 <div class="foot"><div class="in"><button id="annSubmit">✅ 送出登記 Submit</button><div id="annMsg"></div></div></div>
 <script>
-// v222 獨立宣導頁：LIFF liff.state=/ann.html?... 轉址到 endpoint/ann.html，參數直接在 query
+// v223 獨立宣導頁：LIFF liff.state=/ann.html?... 轉址到 endpoint/ann.html，參數直接在 query
 function params(){const q=new URLSearchParams(location.search);
  for(let i=0;i<3;i++){let st=q.get('liff.state');if(!st)break;
   try{const s=decodeURIComponent(st);const inner=new URLSearchParams(s.slice(s.indexOf('?')+1));
@@ -29,8 +29,8 @@ function params(){const q=new URLSearchParams(location.search);
    if(q.get('ann'))break;}catch(e){break}}
  return q}
 const q=params(),annId=q.get('ann'),$=id=>document.getElementById(id);
-console.log('[ann222] search=',location.search,'ann=',annId);
-$('dbg').textContent='v222 '+location.pathname+(annId?' id='+annId:' no-id');
+console.log('[ann223] search=',location.search,'ann=',annId);
+$('dbg').textContent='v223 '+location.pathname+(annId?' id='+annId:' no-id');
 if(!annId){$('annTitle').textContent='⚠️ 宣導內容載入失敗';
  $('annText').textContent='參數遺失，請回群組重新按宣導卡「我已收到」。\nPlease go back and tap the announcement card again.';
  $('annSubmit').disabled=true;}
@@ -42,15 +42,15 @@ else{$('annTitle').textContent='📢 '+(q.get('t')||'宣導單');
  if(q.get('img')){$('annImg').src=q.get('img');$('annImg').style.display='block'}
  const n=Number(q.get('n')||0);
  $('annMedia').textContent=n?('附件 '+n+' 個（圖片/影片請回群組宣導卡查看）Attachments: '+n):'';}
-let ready=false;const init=(window.liff)?liff.init({liffId:'2013290342-k6fw5ek1'}).then(()=>{ready=true}).catch(e=>{console.log('[ann222] liff init err',e)}):Promise.resolve();
+let ready=false;const init=(window.liff)?liff.init({liffId:'2013290342-k6fw5ek1'}).then(()=>{ready=true}).catch(e=>{console.log('[ann223] liff init err',e)}):Promise.resolve();
 $('annSubmit').onclick=async()=>{
  if(!annId)return;
  if(!$('annRead').checked){$('annMsg').textContent='請先勾選「我已詳讀」Please tick the box first';return}
- const text='宣導確認 '+annId+' '+(q.get('t')||'宣導單');
+ const text='我已完成宣導閱讀 I have finished reading the announcement\n標題 Title：'+(q.get('t')||'宣導單'); // v223 不秀編號，機器人以標題比對最新宣導
  $('annSubmit').disabled=true;$('annMsg').textContent='送出中… Sending…';
  await init;
  if(ready&&liff.isInClient()){try{await liff.sendMessages([{type:'text',text}]);
-   $('annMsg').textContent='✅ 已送出登記 Done，關閉中…';setTimeout(()=>liff.closeWindow(),600);return}catch(e){console.log('[ann222] send err',e)}}
+   $('annMsg').textContent='✅ 已送出登記 Done，關閉中…';setTimeout(()=>liff.closeWindow(),600);return}catch(e){console.log('[ann223] send err',e)}}
  $('annSubmit').disabled=false;
  try{await navigator.clipboard.writeText(text);$('annMsg').textContent='✅ 已複製 Copied，貼到群組送出就登記：'+text}
  catch(e){$('annMsg').textContent='請複製這句貼到群組 Copy & paste to group：'+text}};

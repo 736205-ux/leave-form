@@ -117,7 +117,7 @@ $('annMedia').textContent=n?('附件 '+n+' 個（圖片/影片請回群組宣導
 let ready=false;const init=(window.liff)?liff.init({liffId:'2013290342-k6fw5ek1'}).then(()=>{ready=true}).catch(()=>{}):Promise.resolve();
 $('annSubmit').onclick=async()=>{
  if(!$('annRead').checked){$('annMsg').textContent='請先勾選「我已詳讀」Please tick the box first';return}
- const text='宣導確認 '+annId+' '+(q.get('t')||'宣導單');
+ const text='我已完成宣導閱讀 I have finished reading the announcement\n標題 Title：'+(q.get('t')||'宣導單'); // v223 不秀編號，機器人以標題比對最新宣導
  $('annSubmit').disabled=true;$('annMsg').textContent='送出中… Sending…';
  await init;
  if(ready&&liff.isInClient()){try{await liff.sendMessages([{type:'text',text}]);
