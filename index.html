@@ -114,15 +114,47 @@ $('annTextEn').textContent=q.get('xe')?('🌐 '+q.get('xe')):'';
 if(q.get('img')){$('annImg').src=q.get('img');$('annImg').style.display='block'}
 const n=Number(q.get('n')||0);
 $('annMedia').textContent=n?('附件 '+n+' 個（圖片/影片請回群組宣導卡查看）Attachments: '+n+' (see the card in the group)'):'';
+
+// v226 全文後端取+重複送出擋：URL只帶截斷預覽，開頁以id向機器人doGet取全文換上(JSONP避CORS)
+let fullTitle226=q.get('t')||'宣導單',sending226=false;
+const sentKey226='annAck226_'+annId;
+const store226={get(){try{return localStorage.getItem(sentKey226)}catch(e){try{return sessionStorage.getItem(sentKey226)}catch(e2){return null}}},
+ set(){try{localStorage.setItem(sentKey226,String(Date.now()))}catch(e){try{sessionStorage.setItem(sentKey226,String(Date.now()))}catch(e2){}}}};
+function markSent226(){store226.set();$('annSubmit').disabled=true;$('annSubmit').textContent='✅ 已送出登記 Already submitted';
+ $('annRead').checked=true;$('annRead').disabled=true;
+ $('annMsg').textContent='✅ 你已送出登記過了，不用重複送 Already submitted, no need to send again';}
+if(store226.get())markSent226();
+(function fetchFull226(){const cb='cb226_'+Math.random().toString(36).slice(2,10);let done=false;
+ const sc=document.createElement('script');
+ const timer=setTimeout(()=>{if(!done){done=true;delete window[cb];sc.remove()}},10000);
+ window[cb]=r=>{if(done)return;done=true;clearTimeout(timer);delete window[cb];sc.remove();
+  if(!r||!r.ok||!r.ann)return;const a=r.ann;
+  fullTitle226=a.title||fullTitle226;
+  $('annTitle').textContent='📢 '+fullTitle226;
+  $('annTitleEn').textContent=a.titleEn||'';
+  $('annCreator').textContent=a.creator?('建立人 Creator：'+a.creator):'';
+  $('annText').textContent=a.text||'';
+  $('annTextEn').textContent=a.textEn?('🌐 '+a.textEn):'';
+  if(a.imgs&&a.imgs.length){const box=$('annImg');box.src=a.imgs[0];box.style.display='block';
+   a.imgs.slice(1).forEach(u=>{const im=document.createElement('img');im.src=u;
+    im.style.cssText='width:100%;border-radius:12px;display:block;margin-bottom:10px';box.after(im)});}
+  const n2=Number(a.n||0);
+  $('annMedia').textContent=n2?('附件 '+n2+' 個（圖片/影片請回群組宣導卡查看）Attachments: '+n2):'';};
+ sc.onerror=()=>{if(!done){done=true;clearTimeout(timer);delete window[cb]}};
+ sc.src='https://script.google.com/macros/s/AKfycbxmFgAiSnalxktRCEL9hTikYwGa3yHj4O8_AfZDqbW-5ffyOztw9QGMTSKt8eDqsHwvxg/exec?ann='+encodeURIComponent(annId)+'&callback='+cb;
+ document.head.appendChild(sc);})();
+
 let ready=false;const init=(window.liff)?liff.init({liffId:'2013290342-k6fw5ek1'}).then(()=>{ready=true}).catch(()=>{}):Promise.resolve();
 $('annSubmit').onclick=async()=>{
+ if(sending226)return;
+ if(store226.get()){markSent226();return}
  if(!$('annRead').checked){$('annMsg').textContent='請先勾選「我已詳讀」Please tick the box first';return}
- const text='我已完成宣導閱讀 I have finished reading the announcement\n標題 Title：'+(q.get('t')||'宣導單'); // v223 不秀編號，機器人以標題比對最新宣導
- $('annSubmit').disabled=true;$('annMsg').textContent='送出中… Sending…';
+ const text='我已完成宣導閱讀 I have finished reading the announcement\n標題 Title：'+fullTitle226; // v226 全文標題 不秀編號，機器人以標題比對最新宣導
+ sending226=true;$('annSubmit').disabled=true;$('annMsg').textContent='送出中… Sending…';
  await init;
  if(ready&&liff.isInClient()){try{await liff.sendMessages([{type:'text',text}]);
-   $('annMsg').textContent='✅ 已送出登記 Done，關閉中…';setTimeout(()=>liff.closeWindow(),600);return}catch(e){}}
- $('annSubmit').disabled=false;
+   markSent226();$('annMsg').textContent='✅ 已送出登記 Done，關閉中…';setTimeout(()=>liff.closeWindow(),600);return}catch(e){}}
+ sending226=false;$('annSubmit').disabled=false;
  try{await navigator.clipboard.writeText(text);$('annMsg').textContent='✅ 已複製 Copied，貼到群組送出就登記：'+text}
  catch(e){$('annMsg').textContent='請複製這句貼到群組 Copy & paste to group：'+text}
 };
