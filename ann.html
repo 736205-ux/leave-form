@@ -30,18 +30,18 @@ function params(){const q=new URLSearchParams(location.search);
  return q}
 const q=params(),annId=q.get('ann'),$=id=>document.getElementById(id);
 console.log('[ann226] search=',location.search,'ann=',annId);
-$('dbg').textContent='v228 '+location.pathname+(annId?' id='+annId:' no-id');
+$('dbg').textContent='v229 '+location.pathname+(annId?' id='+annId:' no-id');
 if(!annId){$('annTitle').textContent='⚠️ 宣導內容載入失敗';
  $('annText').textContent='參數遺失，請回群組重新按宣導卡「我已收到」。\nPlease go back and tap the announcement card again.';
  $('annSubmit').disabled=true;}
-else{$('annTitle').textContent='📢 '+(q.get('t')||'宣導單');
- $('annTitleEn').textContent=q.get('te')||'';
- $('annCreator').textContent=q.get('c')?('建立人 Creator：'+q.get('c')):'';
- $('annText').textContent=q.get('x')||'';
- $('annTextEn').textContent=q.get('xe')?('🌐 '+q.get('xe')):'';
- if(q.get('img')){$('annImg').src=q.get('img');$('annImg').style.display='block'}
+else{$('annTitle').textContent='📢 載入宣導內容中… Loading…';$('annSubmit').disabled=true;
+ $('annTitleEn').textContent='';
+ $('annCreator').textContent='';
+ $('annText').textContent='⏳ 正在載入完整內容，請稍等… Loading full announcement…';
+ $('annTextEn').textContent='';
+ /*preview img withheld until failure*/
  const n=Number(q.get('n')||0);
- $('annMedia').textContent=n?('附件 '+n+' 個（圖片/影片請回群組宣導卡查看）Attachments: '+n):'';}
+ $('annMedia').textContent='';}
 
 // v226 全文後端取+重複送出擋：URL只帶截斷預覽，開頁以id向機器人doGet取全文換上(JSONP避CORS)
 let fullTitle226=q.get('t')||'宣導單',sending226=false;
@@ -52,15 +52,15 @@ function markSent226(){store226.set();$('annSubmit').disabled=true;$('annSubmit'
  $('annRead').checked=true;$('annRead').disabled=true;
  $('annMsg').textContent='✅ 你已送出登記過了，不用重複送 Already submitted, no need to send again';}
 if(store226.get())markSent226();
-function showRetry228(){const b=$('annRetry228');if(b)b.style.display='block';$('annMsg').textContent='⚠️ 全文載入失敗，目前顯示預覽，請按重新載入 Full text failed to load, tap retry'}
+function showRetry228(){const b=$('annRetry228');if(b)b.style.display='block';$('annTitle').textContent='📢 '+(q.get('t')||'宣導單');$('annTitleEn').textContent=q.get('te')||'';$('annCreator').textContent=q.get('c')?('建立人 Creator：'+q.get('c')):'';$('annText').textContent=q.get('x')||'';$('annTextEn').textContent=q.get('xe')?('🌐 '+q.get('xe')):'';if(q.get('img')){$('annImg').src=q.get('img');$('annImg').style.display='block'}const n=Number(q.get('n')||0);$('annMedia').textContent=n?('附件 '+n+' 個（圖片/影片請回群組宣導卡查看）Attachments: '+n):'';if(!store226.get())$('annSubmit').disabled=false;$('annMsg').textContent='⚠️ 全文載入失敗，目前顯示預覽，請按重新載入 Full text failed to load, tap retry'}
 function hideRetry228(){const b=$('annRetry228');if(b)b.style.display='none'}
-if($('annRetry228'))$('annRetry228').onclick=()=>{hideRetry228();$('annMsg').textContent='載入全文中… Loading…';fetchFull226()};
+if($('annRetry228'))$('annRetry228').onclick=()=>{hideRetry228();$('annMsg').textContent='載入全文中… Loading…';$('annText').textContent='⏳ 正在載入完整內容… Loading…';$('annSubmit').disabled=true;fetchFull226()};
 function fetchFull226(){const cb='cb226_'+Math.random().toString(36).slice(2,10);let done=false;
  const sc=document.createElement('script');
  const timer=setTimeout(()=>{if(!done){done=true;delete window[cb];sc.remove();showRetry228()}},10000);
  window[cb]=r=>{if(done)return;done=true;clearTimeout(timer);delete window[cb];sc.remove();
   if(!r||!r.ok||!r.ann){showRetry228();return}const a=r.ann;hideRetry228();
-  fullTitle226=a.title||fullTitle226;
+  fullTitle226=a.title||fullTitle226;if(!store226.get())$('annSubmit').disabled=false;$('annMsg').textContent='';
   $('annTitle').textContent='📢 '+fullTitle226;
   $('annTitleEn').textContent=a.titleEn||'';
   $('annCreator').textContent=a.creator?('建立人 Creator：'+a.creator):'';
