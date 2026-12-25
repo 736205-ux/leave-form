@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>宣導確認 Announcement</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f4f6f4;color:#222}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 110px}h1{font-size:22px;margin:6px 0 2px}.sub{color:#666;font-size:14px;margin-bottom:14px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:12px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(0,0,0,.08)}
+.foot .in{max-width:520px;margin:0 auto}#annSubmit{width:100%;background:#06C755;color:#fff;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:700}
+#annMsg{text-align:center;color:#555;font-size:14px;margin-top:8px;min-height:18px}#dbg{color:#bbb;font-size:11px;word-break:break-all;margin-top:10px}</style></head><body>
+<div class="wrap"><h1 id="annTitle">📢 宣導單</h1><div class="sub" id="annTitleEn"></div>
+<div class="card"><div class="sub" id="annCreator"></div>
+<img id="annImg" style="width:100%;border-radius:12px;display:none;margin-bottom:10px">
+<div id="annText" style="white-space:pre-wrap;line-height:1.6"></div>
+<div id="annTextEn" style="white-space:pre-wrap;line-height:1.6;color:#555;margin-top:10px"></div>
+<div class="sub" id="annMedia" style="margin-top:10px"></div></div>
+<div class="card"><label style="display:flex;gap:10px;align-items:center;font-size:17px">
+<input type="checkbox" id="annRead" style="width:26px;height:26px;accent-color:#06C755">
+<span>✅ 我已詳讀以上宣導內容<br><small style="color:#666">I have read the announcement above</small></span></label>
+<div id="dbg"></div></div></div>
+<div class="foot"><div class="in"><button id="annSubmit">✅ 送出登記 Submit</button><div id="annMsg"></div></div></div>
+<script>
+// v222 獨立宣導頁：LIFF liff.state=/ann.html?... 轉址到 endpoint/ann.html，參數直接在 query
+function params(){const q=new URLSearchParams(location.search);
+ for(let i=0;i<3;i++){let st=q.get('liff.state');if(!st)break;
+  try{const s=decodeURIComponent(st);const inner=new URLSearchParams(s.slice(s.indexOf('?')+1));
+   inner.forEach((v,k)=>{if(k!=='liff.state'&&!q.has(k))q.set(k,v)});
+   if(inner.has('liff.state'))q.set('liff.state',inner.get('liff.state'));else break;
+   if(q.get('ann'))break;}catch(e){break}}
+ return q}
+const q=params(),annId=q.get('ann'),$=id=>document.getElementById(id);
+console.log('[ann222] search=',location.search,'ann=',annId);
+$('dbg').textContent='v222 '+location.pathname+(annId?' id='+annId:' no-id');
+if(!annId){$('annTitle').textContent='⚠️ 宣導內容載入失敗';
+ $('annText').textContent='參數遺失，請回群組重新按宣導卡「我已收到」。\nPlease go back and tap the announcement card again.';
+ $('annSubmit').disabled=true;}
+else{$('annTitle').textContent='📢 '+(q.get('t')||'宣導單');
+ $('annTitleEn').textContent=q.get('te')||'';
+ $('annCreator').textContent=q.get('c')?('建立人 Creator：'+q.get('c')):'';
+ $('annText').textContent=q.get('x')||'';
+ $('annTextEn').textContent=q.get('xe')?('🌐 '+q.get('xe')):'';
+ if(q.get('img')){$('annImg').src=q.get('img');$('annImg').style.display='block'}
+ const n=Number(q.get('n')||0);
+ $('annMedia').textContent=n?('附件 '+n+' 個（圖片/影片請回群組宣導卡查看）Attachments: '+n):'';}
+let ready=false;const init=(window.liff)?liff.init({liffId:'2013290342-k6fw5ek1'}).then(()=>{ready=true}).catch(e=>{console.log('[ann222] liff init err',e)}):Promise.resolve();
+$('annSubmit').onclick=async()=>{
+ if(!annId)return;
+ if(!$('annRead').checked){$('annMsg').textContent='請先勾選「我已詳讀」Please tick the box first';return}
+ const text='宣導確認 '+annId+' '+(q.get('t')||'宣導單');
+ $('annSubmit').disabled=true;$('annMsg').textContent='送出中… Sending…';
+ await init;
+ if(ready&&liff.isInClient()){try{await liff.sendMessages([{type:'text',text}]);
+   $('annMsg').textContent='✅ 已送出登記 Done，關閉中…';setTimeout(()=>liff.closeWindow(),600);return}catch(e){console.log('[ann222] send err',e)}}
+ $('annSubmit').disabled=false;
+ try{await navigator.clipboard.writeText(text);$('annMsg').textContent='✅ 已複製 Copied，貼到群組送出就登記：'+text}
+ catch(e){$('annMsg').textContent='請複製這句貼到群組 Copy & paste to group：'+text}};
+</script></body></html>
