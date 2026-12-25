@@ -39,7 +39,7 @@ input:focus{outline:none;border-color:#06C755}
 <div class="sub" id="annCreator"></div><img id="annImg" style="display:none;width:100%;border-radius:12px;margin:8px 0">
 <div id="annText" style="white-space:pre-wrap;line-height:1.6"></div>
 <div id="annTextEn" style="white-space:pre-wrap;line-height:1.6;color:#555;margin-top:10px"></div>
-<div class="sub" id="annMedia" style="margin-top:10px"></div></div>
+<div class="sub" id="annMedia" style="margin-top:10px"></div><button id="annRetry228" style="display:none;width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;background:#ff9800;color:#fff;font-size:16px;font-weight:700">🔄 重新載入全文 Retry</button></div>
 <div class="card"><label style="display:flex;gap:10px;align-items:center;font-size:17px;cursor:pointer">
 <input type="checkbox" id="annRead" style="width:26px;height:26px;accent-color:#06C755">
 <span>✅ 我已詳讀以上宣導內容<br><small style="color:#666">I have read the announcement above</small></span></label></div>
@@ -124,11 +124,14 @@ function markSent226(){store226.set();$('annSubmit').disabled=true;$('annSubmit'
  $('annRead').checked=true;$('annRead').disabled=true;
  $('annMsg').textContent='✅ 你已送出登記過了，不用重複送 Already submitted, no need to send again';}
 if(store226.get())markSent226();
-(function fetchFull226(){const cb='cb226_'+Math.random().toString(36).slice(2,10);let done=false;
+function showRetry228(){const b=$('annRetry228');if(b)b.style.display='block';$('annMsg').textContent='⚠️ 全文載入失敗，目前顯示預覽，請按重新載入 Full text failed to load, tap retry'}
+function hideRetry228(){const b=$('annRetry228');if(b)b.style.display='none'}
+if($('annRetry228'))$('annRetry228').onclick=()=>{hideRetry228();$('annMsg').textContent='載入全文中… Loading…';fetchFull226()};
+function fetchFull226(){const cb='cb226_'+Math.random().toString(36).slice(2,10);let done=false;
  const sc=document.createElement('script');
- const timer=setTimeout(()=>{if(!done){done=true;delete window[cb];sc.remove()}},10000);
+ const timer=setTimeout(()=>{if(!done){done=true;delete window[cb];sc.remove();showRetry228()}},10000);
  window[cb]=r=>{if(done)return;done=true;clearTimeout(timer);delete window[cb];sc.remove();
-  if(!r||!r.ok||!r.ann)return;const a=r.ann;
+  if(!r||!r.ok||!r.ann){showRetry228();return}const a=r.ann;hideRetry228();
   fullTitle226=a.title||fullTitle226;
   $('annTitle').textContent='📢 '+fullTitle226;
   $('annTitleEn').textContent=a.titleEn||'';
@@ -140,10 +143,11 @@ if(store226.get())markSent226();
     im.style.cssText='width:100%;border-radius:12px;display:block;margin-bottom:10px';box.after(im)});}
   const n2=Number(a.n||0);
   $('annMedia').textContent=n2?('附件 '+n2+' 個（圖片/影片請回群組宣導卡查看）Attachments: '+n2):'';};
- sc.onerror=()=>{if(!done){done=true;clearTimeout(timer);delete window[cb]}};
+ sc.onerror=()=>{if(!done){done=true;clearTimeout(timer);delete window[cb];showRetry228()}};
  sc.src='https://script.google.com/macros/s/AKfycbxmFgAiSnalxktRCEL9hTikYwGa3yHj4O8_AfZDqbW-5ffyOztw9QGMTSKt8eDqsHwvxg/exec?ann='+encodeURIComponent(annId)+'&callback='+cb;
- document.head.appendChild(sc);})();
+ document.head.appendChild(sc);}
 
+if(annId)fetchFull226();
 let ready=false;const init=(window.liff)?liff.init({liffId:'2013290342-k6fw5ek1'}).then(()=>{ready=true}).catch(()=>{}):Promise.resolve();
 $('annSubmit').onclick=async()=>{
  if(sending226)return;
