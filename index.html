@@ -19,9 +19,9 @@ input:focus{outline:none;border-color:#06C755}
 .summary{background:#e9f9ef;border:1.5px dashed #06C755;border-radius:12px;padding:12px;font-size:16px;line-height:1.5;min-height:52px}
 .foot{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(0,0,0,.08)}
 .foot .in{max-width:520px;margin:0 auto}
-#submit{width:100%;background:#06C755;color:#fff;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:700;cursor:pointer}
+#submit,#annSubmit{width:100%;background:#06C755;color:#fff;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:700;cursor:pointer}
 #submit:active{transform:scale(.98);background:#05a648}
-#msg{text-align:center;color:#06a34a;font-size:14px;margin-top:8px;min-height:18px}
+#msg,#annMsg{text-align:center;color:#06a34a;font-size:14px;margin-top:8px;min-height:18px}
 </style></head><body><div class="wrap">
 <h1>🏖️ 請假登記 Leave</h1><div class="sub">點哪個、哪個立刻變綠 Tap to select. 選完按送出 Submit，群組只會出現 3 個月清單一則。</div>
 <div class="card"><div class="lab">① 日期 Date</div>
@@ -84,10 +84,23 @@ $('submit').onclick=async()=>{
 <script>
 // v220 宣導確認表單分支：同一LIFF頁，帶ann參數顯示宣導、無參數維持請假表單原樣
 (function(){
-function params(){const q=new URLSearchParams(location.search);let st=q.get('liff.state');
- if(st){try{const inner=new URLSearchParams(decodeURIComponent(st).replace(/^\?/,''));inner.forEach((v,k)=>{if(!q.has(k))q.set(k,v)})}catch(e){}}
+function params(){const q=new URLSearchParams(location.search);
+ // v221 LIFF轉址可能雙重編碼liff.state，反覆解碼直到參數出現
+ for(let i=0;i<3;i++){let st=q.get('liff.state');if(!st)break;
+  try{const inner=new URLSearchParams(decodeURIComponent(st).replace(/^\?/,''));let added=false;
+   inner.forEach((v,k)=>{if(k!=='liff.state'&&!q.has(k)){q.set(k,v);added=true}});
+   if(inner.has('liff.state'))q.set('liff.state',inner.get('liff.state'));else break;
+   if(q.get('ann'))break;}catch(e){break}}
  return q}
-const q=params(),annId=q.get('ann');if(!annId)return;
+const q=params(),annId=q.get('ann');
+const annIntent=q.get('mode')==='ann'||q.has('ann')||/mode%3Dann|ann%3D/.test(location.search);
+if(!annId){if(annIntent){ // 宣導參數遺失：顯示錯誤，絕不誤開請假表單送出當日請假
+ document.title='宣導確認 Announcement';
+ document.querySelector('.wrap').style.display='none';document.querySelector('.foot').style.display='none';
+ const w=document.getElementById('annWrap');w.style.display='block';
+ document.getElementById('annTitle').textContent='⚠️ 宣導內容載入失敗';
+ document.getElementById('annText').textContent='參數遺失，請回群組重新按宣導卡「我已收到」。\nPlease go back and tap the announcement card again.';
+ }return;}
 document.title='宣導確認 Announcement';
 document.querySelector('.wrap').style.display='none';
 document.querySelector('.foot').style.display='none';
