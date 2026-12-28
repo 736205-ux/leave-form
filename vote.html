@@ -1,0 +1,596 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>票選 Poll</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f2f5f7;color:#222}
+.head{background:#06C755;color:#fff;padding:20px 18px 16px}
+.head .in,.wrap,.foot .in{max-width:520px;margin:0 auto}
+.head h1{font-size:26px;margin:0 0 4px}.head .sub{font-size:14px;opacity:.92}
+.wrap{padding:16px 14px 120px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:12px}
+.lab{font-weight:700;font-size:16px;margin:2px 0 10px}.lab small{color:#777;font-weight:400}
+.hint{color:#777;font-size:13px;line-height:1.55;margin-top:8px}
+.count{color:#999;font-size:12px;text-align:right;margin-top:4px}
+input[type=text],input[type=number]{width:100%;padding:13px;border:2px solid #e0e5e0;border-radius:12px;font-size:16px;background:#fff;color:#222}
+input:focus{outline:none;border-color:#06C755}
+input.bad{border-color:#e53935;background:#fff5f5}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+button.pill{flex:1;min-width:70px;border:2px solid #e0e5e0;background:#fff;border-radius:999px;padding:12px 6px;font-size:16px;cursor:pointer;transition:all .12s;-webkit-tap-highlight-color:transparent;color:#222}
+button.pill:active{transform:scale(.96)}
+button.pill.on{background:#06C755;border-color:#06C755;color:#fff;font-weight:700;box-shadow:0 3px 10px rgba(6,199,85,.35)}
+button.pill:disabled{opacity:.45;cursor:default}
+#cLimitPills .pill{font-size:14px;min-width:0;padding:11px 2px}
+.dim{opacity:.45}
+.optrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.optrow .no{font-weight:700;color:#555;min-width:26px;text-align:right}
+.optrow input{flex:1}
+button.del{border:0;background:#f0f2f0;color:#888;width:40px;height:44px;border-radius:12px;font-size:18px;cursor:pointer;flex:none}
+button.del:disabled{opacity:.35;cursor:default}
+#addOpt{width:100%;border:2px dashed #bfe6cc;background:#f2fbf5;color:#06a34a;border-radius:12px;padding:13px;font-size:16px;font-weight:700;cursor:pointer}
+#addOpt:disabled{opacity:.45;cursor:default}
+.switchrow{display:flex;align-items:center;gap:10px;padding:10px 0}
+.switchrow+.switchrow{border-top:1px solid #eef1ee}
+.switchrow .txt{flex:1;font-size:16px}.switchrow .txt small{display:block;color:#777;font-size:13px;margin-top:2px}
+.switchrow .state{font-weight:700;color:#06a34a;min-width:52px;text-align:right}
+.switchrow .state.off{color:#999}
+button.sw{width:56px;height:32px;border-radius:999px;border:0;background:#cfd8cf;position:relative;cursor:pointer;flex:none;transition:background .15s;-webkit-tap-highlight-color:transparent}
+button.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:left .15s}
+button.sw.on{background:#06C755}button.sw.on::after{left:27px}
+.summary{background:#e9f9ef;border:1.5px dashed #06C755;border-radius:12px;padding:12px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+#vTitle{font-size:23px;font-weight:800;line-height:1.35;word-break:break-word}
+#vTitleEn{color:#555;font-size:15px;margin-top:3px;word-break:break-word}
+#vMode{color:#06a34a;font-weight:700;font-size:16px;margin:10px 0 12px}
+button.choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid #e0e5e0;background:#fff;border-radius:14px;padding:15px 14px;font-size:18px;margin-bottom:10px;cursor:pointer;transition:all .12s;-webkit-tap-highlight-color:transparent;color:#222}
+button.choice:active{transform:scale(.985)}
+button.choice.on{background:#e9f9ef;border-color:#06C755;font-weight:700}
+button.choice:disabled{opacity:.6;cursor:default}
+button.choice .box{flex:none;width:28px;height:28px;border:2px solid #b9c4b9;background:#fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:800}
+button.choice.multi .box{border-radius:8px}button.choice.single .box{border-radius:50%}
+button.choice.on .box{background:#06C755;border-color:#06C755}
+button.choice .t{flex:1;word-break:break-word}
+button.choice .en{display:block;font-size:13px;color:#777;font-weight:400;margin-top:2px}
+.banner{border-radius:12px;padding:12px;font-size:15px;line-height:1.55;margin-bottom:12px;white-space:pre-wrap}
+.banner.warn{background:#fff4e0;border:1.5px solid #ffb74d}
+.banner.info{background:#e9f9ef;border:1.5px solid #06C755}
+.banner.err{background:#fdecea;border:1.5px solid #e57373}
+.spin{width:34px;height:34px;border:4px solid #d7ecdd;border-top-color:#06C755;border-radius:50%;margin:18px auto;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#vRetry{display:none;width:100%;padding:13px;border:0;border-radius:12px;background:#ff9800;color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(0,0,0,.08)}
+#submit{width:100%;background:#06C755;color:#fff;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:700;cursor:pointer}
+#submit:active{transform:scale(.98)}
+#submit:disabled{background:#9e9e9e;cursor:default}
+#msg{text-align:center;color:#c62828;font-size:14px;margin-top:8px;min-height:18px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+#msg.ok{color:#06a34a}#msg.copy{text-align:left;color:#333;max-height:150px;overflow:auto}
+#dbg{color:#bbb;font-size:11px;word-break:break-all;margin-top:10px;text-align:center}
+</style></head><body>
+<div class="head"><div class="in"><h1 id="hTitle">🗳️ 票選 Poll</h1><div class="sub" id="hSub">載入中… Loading…</div></div></div>
+<div class="wrap">
+
+<!-- 錯誤 Error -->
+<div class="card" id="errCard" style="display:none">
+  <div class="lab">⚠️ 票選載入失敗 Poll failed to load</div>
+  <div id="errText" style="white-space:pre-wrap;line-height:1.65"></div>
+</div>
+
+<!-- 建立 Create -->
+<div id="createSec" style="display:none">
+  <div class="card">
+    <div class="lab">① 標題 Title <small>（最多 60 字 Max 60 characters）</small></div>
+    <input type="text" id="cTitle" maxlength="60" placeholder="例如 e.g.：尾牙餐廳選哪家？">
+    <div class="count" id="cTitleCount">0/60</div>
+  </div>
+  <div class="card">
+    <div class="lab">② 投票方式 Vote type</div>
+    <div class="pills" id="cModePills">
+      <button type="button" class="pill" data-v="single">○ 單選 Single</button>
+      <button type="button" class="pill on" data-v="multi">● 複選 Multiple</button>
+    </div>
+    <div id="cLimitBox" style="margin-top:14px">
+      <div class="lab">複選上限 Max choices <small>（複選才要填 Multiple only）</small></div>
+      <div class="pills" id="cLimitPills">
+        <button type="button" class="pill on" data-v="2">最多 2 個 Max 2</button>
+        <button type="button" class="pill" data-v="3">最多 3 個 Max 3</button>
+        <button type="button" class="pill" data-v="unlimited">不限 Unlimited</button>
+        <button type="button" class="pill" data-v="custom">自訂 Custom</button>
+      </div>
+      <div id="cCustomBox" style="display:none;margin-top:10px">
+        <input type="number" id="cCustom" min="2" max="10" step="1" inputmode="numeric" placeholder="自訂上限 Custom max（2～10）">
+      </div>
+    </div>
+    <div class="hint" id="cLimitHint" style="display:none">單選不用填上限。No max needed for single choice.</div>
+  </div>
+  <div class="card">
+    <div class="lab">③ 選項 Options <small>（2～10 個，每個最多 40 字 2–10 options, max 40 characters each）</small></div>
+    <div id="cOpts"></div>
+    <button type="button" id="addOpt">＋ 新增選項 Add option</button>
+    <div class="hint" id="cOptHint"></div>
+  </div>
+  <div class="card">
+    <div class="lab">④ 其他設定 More settings</div>
+    <div class="switchrow">
+      <div class="txt">投票後可改票<small>Allow changing vote after voting</small></div>
+      <div class="state" id="swChangeState">開 On</div>
+      <button type="button" class="sw on" id="swChange" role="switch" aria-checked="true" aria-label="投票後可改票 Allow changing vote"></button>
+    </div>
+    <div class="switchrow">
+      <div class="txt">顯示投票人名單<small>Show voter names in stats</small></div>
+      <div class="state" id="swNamesState">開 On</div>
+      <button type="button" class="sw on" id="swNames" role="switch" aria-checked="true" aria-label="顯示投票人名單 Show voter names"></button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="lab">確認內容 Confirm</div>
+    <div class="summary" id="cSummary"></div>
+    <div class="hint">按下送出後，群組只會出現一張票選卡，不洗版。After publishing, only one poll card appears in the group.</div>
+  </div>
+</div>
+
+<!-- 投票 Vote -->
+<div id="voteSec" style="display:none">
+  <div class="card" id="vLoadCard">
+    <div class="spin"></div>
+    <div style="text-align:center;line-height:1.6">⏳ 正在載入票選內容，請稍等…<br>Loading poll, please wait…</div>
+  </div>
+  <div class="card" id="vCard" style="display:none">
+    <div id="vBanner"></div>
+    <div id="vTitle"></div>
+    <div id="vTitleEn"></div>
+    <div id="vMode"></div>
+    <div id="vOpts"></div>
+    <div class="hint">單選時點另一個會自動換；複選超過上限會提醒擋下。<br>Single: tapping another option switches. Multiple: picks over the max are blocked.<br>每人一票 One vote per person。</div>
+    <button type="button" id="vRetry">🔄 重新載入 Retry</button>
+  </div>
+</div>
+
+<div id="dbg"></div>
+</div>
+<div class="foot" id="foot"><div class="in">
+  <button id="submit" disabled>送出 Submit</button>
+  <div id="msg"></div>
+</div></div>
+
+<script>
+// 票選 LIFF 表單 vote.html：mode=create 建立 / mode=vote&id=xxx 投票
+// LIFF liff.state=/vote.html?... 獨立頁（同 ann.html v222 模式）；參數遺失顯示錯誤，不誤開其他頁
+var LIFF_ID='2013290342-k6fw5ek1';
+var BACKEND='https://script.google.com/macros/s/AKfycbxmFgAiSnalxktRCEL9hTikYwGa3yHj4O8_AfZDqbW-5ffyOztw9QGMTSKt8eDqsHwvxg/exec';
+var $=function(id){return document.getElementById(id)};
+
+// 參數解析：比照 ann.html 多重解析 liff.state / 雙重編碼，再補 hash 後援
+function params(){
+  var q=new URLSearchParams(location.search);
+  function mergeFrom(s){
+    if(!s)return false;
+    var str=s;
+    if(/%[0-9A-Fa-f]{2}/.test(str)){try{str=decodeURIComponent(str)}catch(e){}}
+    var innerStr=str.indexOf('?')>=0?str.slice(str.indexOf('?')+1):(str.indexOf('=')>=0?str:'');
+    if(!innerStr)return false;
+    var inner=new URLSearchParams(innerStr),added=false;
+    inner.forEach(function(v,k){
+      if(k==='liff.state'){if(q.get('liff.state')!==v){q.set('liff.state',v);added=true}}
+      else if(!q.has(k)){q.set(k,v);added=true}
+    });
+    return added;
+  }
+  for(var i=0;i<4;i++){
+    var st=q.get('liff.state');if(!st)break;
+    if(!mergeFrom(st))break;
+    if(q.get('mode')||q.get('id')){ /* 已拿到關鍵參數，仍讓巢狀 state 有機會補齊後結束 */
+      if(!q.get('liff.state')||q.get('liff.state')===st)break;
+    }
+  }
+  if(location.hash&&location.hash.length>1)mergeFrom(location.hash.slice(1));
+  return q;
+}
+var q=params();
+var mode=(q.get('mode')||'').toLowerCase();
+var pollId=q.get('id')||q.get('voteId')||q.get('vote')||'';
+if(!mode&&pollId)mode='vote';
+var mock=(q.get('mock')||'').toLowerCase();
+console.log('[vote] search=',location.search,'mode=',mode,'id=',pollId);
+$('dbg').textContent='vote.html'+(mode?' mode='+mode:' no-mode')+(pollId?' id='+pollId:'');
+
+function setMsg(t,cls){var m=$('msg');m.textContent=t||'';m.className=cls||''}
+function clean(s){return String(s==null?'':s).replace(/[\r\n]+/g,' ').replace(/\s+/g,' ').trim()}
+function len(s){return Array.from(String(s)).length}
+
+var liffReady=false;
+var liffInit=(window.liff)?liff.init({liffId:LIFF_ID}).then(function(){liffReady=true}).catch(function(e){console.log('[vote] liff init err',e)}):Promise.resolve();
+
+// 送回群組：LIFF 內 sendMessages；不在 LIFF 內改複製貼上備援（同 ann.html）
+function sendText(text,onSent){
+  return liffInit.then(function(){
+    if(liffReady&&window.liff&&liff.isInClient()){
+      return liff.sendMessages([{type:'text',text:text}]).then(function(){
+        if(onSent)onSent();
+        setMsg('✅ 已送出 Sent，關閉中… Closing…','ok');
+        setTimeout(function(){try{liff.closeWindow()}catch(e){}},600);
+        return true;
+      }).catch(function(e){console.log('[vote] send err',e);return copyFallback(text)});
+    }
+    return copyFallback(text);
+  });
+}
+function copyFallback(text){
+  function show(){setMsg('✅ 已複製 Copied，請貼到群組送出 Please paste into the group:\n'+text,'copy')}
+  function showManual(){setMsg('請複製以下內容貼到群組 Copy & paste to group:\n'+text,'copy')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).then(function(){show();return false}).catch(function(){showManual();return false});
+  }
+  showManual();return Promise.resolve(false);
+}
+
+function showError(zh,en){
+  $('hTitle').textContent='🗳️ 票選 Poll';
+  $('hSub').textContent='載入失敗 Load failed';
+  $('errCard').style.display='block';
+  $('errText').textContent=zh+'\n'+en;
+  $('foot').style.display='none';
+}
+
+/* ================= 建立模式 Create ================= */
+var cState={mode:'multi',limit:'2',change:true,names:true,sending:false};
+
+function optInputs(){return Array.prototype.slice.call(document.querySelectorAll('#cOpts input'))}
+function addOptionRow(value){
+  var row=document.createElement('div');row.className='optrow';
+  var no=document.createElement('div');no.className='no';
+  var inp=document.createElement('input');inp.type='text';inp.maxLength=40;
+  inp.placeholder='選項 Option';inp.value=value||'';
+  inp.setAttribute('aria-label','選項 Option');
+  var del=document.createElement('button');del.type='button';del.className='del';del.textContent='✕';
+  del.setAttribute('aria-label','刪除選項 Delete option');
+  del.onclick=function(){
+    if(optInputs().length<=2){setMsg('至少要有 2 個選項 At least 2 options are required');return}
+    row.remove();refreshCreate();
+  };
+  inp.addEventListener('input',function(){inp.classList.remove('bad');refreshCreate()});
+  row.appendChild(no);row.appendChild(inp);row.appendChild(del);
+  $('cOpts').appendChild(row);
+}
+function currentLimit(){
+  if(cState.mode==='single')return 1;
+  if(cState.limit==='unlimited')return Infinity;
+  if(cState.limit==='custom'){
+    var n=parseInt($('cCustom').value,10);
+    return isNaN(n)?null:n;
+  }
+  return parseInt(cState.limit,10);
+}
+function refreshCreate(){
+  var inputs=optInputs();
+  inputs.forEach(function(inp,i){
+    inp.parentNode.querySelector('.no').textContent=(i+1)+'.';
+    inp.placeholder='選項 '+(i+1)+' Option '+(i+1);
+    inp.parentNode.querySelector('.del').disabled=inputs.length<=2;
+  });
+  $('addOpt').disabled=inputs.length>=10;
+  $('cOptHint').textContent='目前 '+inputs.length+' 個選項（2～10 個）Currently '+inputs.length+' options (2–10)'+
+    (inputs.length>=10?'，已達上限 Max reached':'');
+  var title=$('cTitle').value;
+  $('cTitleCount').textContent=len(title)+'/60';
+  // 摘要 Summary
+  var lim=currentLimit();
+  var modeTxt=cState.mode==='single'?'單選 Single choice'
+    :'複選 Multiple choices'+(lim===Infinity?'，不限 Unlimited':(lim?'，最多選 '+lim+' 個 Max '+lim:'，上限未填 Max not set'));
+  var opts=inputs.map(function(inp,i){return (i+1)+'. '+(clean(inp.value)||'（未填 Not filled）')});
+  $('cSummary').textContent=
+    '標題 Title：'+(clean(title)||'（未填 Not filled）')+'\n'+
+    '方式 Type：'+modeTxt+'\n'+
+    '可改票 Change vote：'+(cState.change?'開 On':'關 Off')+'　顯示名單 Show names：'+(cState.names?'開 On':'關 Off')+'\n'+
+    '選項 Options：\n'+opts.join('\n');
+}
+function pillGroup(elId,cb){
+  var el=$(elId);
+  Array.prototype.forEach.call(el.children,function(b){
+    b.onclick=function(){
+      Array.prototype.forEach.call(el.children,function(x){
+        var on=x===b;x.classList.toggle('on',on);
+        x.textContent=x.textContent.replace(/^[○●]\s*/,'');
+        if(elId==='cModePills')x.textContent=(on?'● ':'○ ')+x.textContent;
+      });
+      cb(b.dataset.v);
+    };
+  });
+}
+function initCreate(){
+  $('hTitle').textContent='🗳️ 建立票選 Create Poll';
+  $('hSub').textContent='設定好按送出，群組只出現一張票選卡 Set up and publish — one poll card in the group';
+  document.title='建立票選 Create Poll';
+  $('createSec').style.display='block';
+  var sub=$('submit');sub.disabled=false;sub.textContent='🗳️ 建立票選並發卡 Publish poll';
+  addOptionRow('');addOptionRow('');addOptionRow('');addOptionRow('');
+  if(mock){
+    $('cTitle').value='尾牙餐廳選哪家？';
+    var demo=['海港城自助餐','王品牛排','饗食天堂','自己煮火鍋'];
+    optInputs().forEach(function(inp,i){inp.value=demo[i]||''});
+  }
+  pillGroup('cModePills',function(v){
+    cState.mode=v;
+    var single=v==='single';
+    $('cLimitBox').classList.toggle('dim',single);
+    Array.prototype.forEach.call($('cLimitPills').children,function(b){b.disabled=single});
+    $('cCustom').disabled=single;
+    $('cLimitHint').style.display=single?'block':'none';
+    refreshCreate();
+  });
+  pillGroup('cLimitPills',function(v){
+    cState.limit=v;
+    $('cCustomBox').style.display=v==='custom'?'block':'none';
+    if(v==='custom')$('cCustom').focus();
+    refreshCreate();
+  });
+  $('cCustom').addEventListener('input',refreshCreate);
+  $('cTitle').addEventListener('input',function(){$('cTitle').classList.remove('bad');refreshCreate()});
+  $('addOpt').onclick=function(){
+    if(optInputs().length>=10){setMsg('選項最多 10 個 Max 10 options');return}
+    addOptionRow('');refreshCreate();
+    var inputs=optInputs();inputs[inputs.length-1].focus();
+  };
+  function bindSwitch(btnId,stateId,key){
+    $(btnId).onclick=function(){
+      cState[key]=!cState[key];
+      $(btnId).classList.toggle('on',cState[key]);
+      $(btnId).setAttribute('aria-checked',String(cState[key]));
+      var st=$(stateId);st.textContent=cState[key]?'開 On':'關 Off';
+      st.classList.toggle('off',!cState[key]);
+      refreshCreate();
+    };
+  }
+  bindSwitch('swChange','swChangeState','change');
+  bindSwitch('swNames','swNamesState','names');
+  refreshCreate();
+  sub.onclick=submitCreate;
+}
+function validateCreate(){
+  var title=clean($('cTitle').value);
+  if(!title)return{msg:'請填標題 Please enter a title',el:$('cTitle')};
+  if(len(title)>60)return{msg:'標題最多 60 字 Title must be 60 characters or less',el:$('cTitle')};
+  var inputs=optInputs();
+  if(inputs.length<2)return{msg:'至少要有 2 個選項 At least 2 options are required',el:inputs[0]};
+  if(inputs.length>10)return{msg:'選項最多 10 個 Max 10 options',el:inputs[10]};
+  var seen={},opts=[];
+  for(var i=0;i<inputs.length;i++){
+    var v=clean(inputs[i].value);
+    if(!v)return{msg:'第 '+(i+1)+' 個選項還沒填 Option '+(i+1)+' is empty',el:inputs[i]};
+    if(len(v)>40)return{msg:'第 '+(i+1)+' 個選項最多 40 字 Option '+(i+1)+' must be 40 characters or less',el:inputs[i]};
+    var key=v.toLowerCase();
+    if(seen[key])return{msg:'選項重複了：「'+v+'」Duplicate option: "'+v+'"',el:inputs[i]};
+    seen[key]=true;opts.push(v);
+  }
+  if(cState.mode==='multi'){
+    var lim=currentLimit();
+    if(lim===null||lim<2||lim>10)
+      return{msg:'複選上限請填 2～10 的數字 Max choices must be a number from 2 to 10',el:$('cCustom')};
+    if(lim!==Infinity&&lim>opts.length)
+      return{msg:'複選上限不能大於選項數（目前 '+opts.length+' 個），請加選項或改上限 Max cannot exceed the number of options ('+opts.length+')',
+             el:cState.limit==='custom'?$('cCustom'):null};
+  }
+  return{title:title,opts:opts};
+}
+function submitCreate(){
+  if(cState.sending)return;
+  var r=validateCreate();
+  if(r.msg){
+    setMsg('⚠️ '+r.msg);
+    if(r.el){r.el.classList.add('bad');r.el.focus();r.el.scrollIntoView({behavior:'smooth',block:'center'})}
+    return;
+  }
+  setMsg('');
+  var modeStr=cState.mode==='single'?'single'
+    :'multi:'+(currentLimit()===Infinity?'unlimited':currentLimit());
+  var lines=[
+    '建立票選 Create poll',
+    '標題 Title：'+r.title,
+    '模式 Mode：'+modeStr,
+    '改票 Change：'+(cState.change?1:0)+' 名單 Names：'+(cState.names?1:0),
+    '選項 Options：'
+  ];
+  r.opts.forEach(function(o,i){lines.push((i+1)+'. '+o)});
+  var text=lines.join('\n');
+  cState.sending=true;$('submit').disabled=true;setMsg('送出中… Sending…','ok');
+  sendText(text).then(function(sent){
+    if(!sent){cState.sending=false;$('submit').disabled=false}
+  });
+}
+
+/* ================= 投票模式 Vote ================= */
+var vState={data:null,selected:new Set(),sending:false,locked:false,storedChoice:null};
+function storedKey(){return 'voteSent_'+pollId}
+function loadStored(){
+  try{var raw=localStorage.getItem(storedKey());if(!raw)return null;
+    var o=JSON.parse(raw);return Array.isArray(o.choice)?o.choice:null}catch(e){return null}
+}
+function saveStored(choice){
+  try{localStorage.setItem(storedKey(),JSON.stringify({choice:choice,ts:Date.now()}))}catch(e){}
+}
+function normLimit(d){
+  if(d.mode==='single')return 1;
+  var lim=d.limit;
+  if(lim===0||lim===null||lim===undefined||lim==='unlimited'||lim==='不限')return Infinity;
+  lim=parseInt(lim,10);
+  if(isNaN(lim)||lim<1)return Infinity;
+  return Math.min(lim,(d.options||[]).length||lim);
+}
+function renderVote(d){
+  vState.data=d;
+  var options=Array.isArray(d.options)?d.options:[];
+  var isSingle=d.mode==='single';
+  var lim=normLimit(d);
+  d._limit=lim;
+  $('vLoadCard').style.display='none';
+  $('vCard').style.display='block';
+  $('vRetry').style.display='none';
+  $('vTitle').textContent=clean(d.title)||'票選 Poll';
+  $('vTitleEn').textContent=d.titleEn?clean(d.titleEn):'';
+  document.title=(clean(d.title)||'投票 Vote')+'｜投票 Vote';
+
+  // 已投狀態：後端 myChoice / alreadyVoted 優先，其次本機紀錄（只預選，不永久鎖，後端判定為準）
+  var myChoice=Array.isArray(d.myChoice)?d.myChoice:null;
+  var stored=loadStored();
+  vState.storedChoice=myChoice&&myChoice.length?myChoice.slice():(stored?stored.slice():null);
+  var alreadyVoted=!!(d.alreadyVoted||(myChoice&&myChoice.length)||(stored&&stored.length));
+  var allowChange=d.canChange!==undefined?d.canChange:(d.allowChange!==undefined?d.allowChange:d.change);
+  var canChange=allowChange===undefined||allowChange===null?true:!!(allowChange===true||allowChange===1||allowChange==='1');
+  vState.locked=!!d.closed||(alreadyVoted&&!canChange);
+
+  var banner=$('vBanner');banner.innerHTML='';
+  function addBanner(cls,txt){
+    var b=document.createElement('div');b.className='banner '+cls;b.textContent=txt;banner.appendChild(b);
+  }
+  if(d.closed)addBanner('warn','🔒 這張票選已結束，不能再投票。\nThis poll is closed. Voting has ended.');
+  else if(alreadyVoted&&!canChange)addBanner('warn','✅ 你已經投過票了，這張票選不能改票。\nYou already voted, and this poll does not allow changing votes.');
+  else if(alreadyVoted)addBanner('info','✅ 你已經投過票了，可改選後再送出改票。\nYou already voted. Pick again and submit to change your vote.');
+
+  vState.selected=new Set();
+  if(vState.storedChoice)vState.storedChoice.forEach(function(n){
+    n=parseInt(n,10);if(n>=1&&n<=options.length)vState.selected.add(n);
+  });
+  if(isSingle&&vState.selected.size>1)vState.selected=new Set([Array.from(vState.selected)[0]]);
+  if(lim!==Infinity&&vState.selected.size>lim)
+    vState.selected=new Set(Array.from(vState.selected).slice(0,lim));
+
+  var box=$('vOpts');box.innerHTML='';
+  options.forEach(function(o,i){
+    var n=i+1;
+    var b=document.createElement('button');b.type='button';
+    b.className='choice '+(isSingle?'single':'multi');
+    b.dataset.n=n;b.setAttribute('aria-pressed','false');
+    var sq=document.createElement('span');sq.className='box';sq.textContent='';
+    var t=document.createElement('span');t.className='t';
+    t.textContent=n+'. '+(clean(o&&o.t)||('選項 '+n));
+    if(o&&o.en){var en=document.createElement('span');en.className='en';en.textContent=clean(o.en);t.appendChild(en)}
+    b.appendChild(sq);b.appendChild(t);
+    b.disabled=vState.locked;
+    b.onclick=function(){pick(n)};
+    box.appendChild(b);
+  });
+  updateVoteUI();
+}
+function pick(n){
+  var d=vState.data;if(!d||vState.locked||vState.sending)return;
+  if(d.mode==='single'){
+    vState.selected=new Set([n]);setMsg('');
+  }else if(vState.selected.has(n)){
+    vState.selected.delete(n);setMsg('');
+  }else if(d._limit!==Infinity&&vState.selected.size>=d._limit){
+    setMsg('⚠️ 最多只能選 '+d._limit+' 個，請先取消一個再選 Max '+d._limit+' choices — deselect one first');
+    return;
+  }else{
+    vState.selected.add(n);setMsg('');
+  }
+  updateVoteUI();
+}
+function updateVoteUI(){
+  var d=vState.data;if(!d)return;
+  var isSingle=d.mode==='single',lim=d._limit,n=vState.selected.size;
+  Array.prototype.forEach.call($('vOpts').children,function(b){
+    var on=vState.selected.has(parseInt(b.dataset.n,10));
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-pressed',String(on));
+    b.querySelector('.box').textContent=on?'✓':'';
+  });
+  var limTxt=isSingle?'1':(lim===Infinity?'不限 unlimited':String(lim));
+  $('vMode').textContent=(isSingle
+    ?'單選 Single choice'
+    :'複選 Multiple choices'+(lim===Infinity?'，不限個數 Unlimited picks':'，最多選 '+lim+' 個 Max '+lim+' choices'))
+    +'（已選 Selected '+n+'/'+limTxt+'）';
+  var sub=$('submit');
+  var changed=vState.storedChoice&&
+    Array.from(vState.selected).sort(function(a,b){return a-b}).join(',')!==
+    vState.storedChoice.slice().sort(function(a,b){return a-b}).join(',');
+  sub.textContent=d.closed?'🔒 已結束 Closed'
+    :(vState.locked?'✅ 已投票 Already voted'
+    :(changed?'✅ 送出改票 Submit change':'✅ 送出投票 Submit vote'));
+  sub.disabled=vState.locked||vState.sending;
+}
+function fetchVote(){
+  $('vLoadCard').style.display='block';
+  $('vCard').style.display='none';
+  $('submit').disabled=true;setMsg('');
+  if(mock){
+    var demo={ok:true,title:'尾牙餐廳選哪家？',titleEn:'Which restaurant for the year-end party?',
+      mode:mock==='single'?'single':'multi',limit:2,closed:mock==='closed',
+      options:[{t:'海港城自助餐',en:'Harbour City Buffet'},{t:'王品牛排',en:'Wang Steak'},
+               {t:'饗食天堂',en:'Eatogether'},{t:'自己煮火鍋',en:'Hot pot at home'}]};
+    if(mock==='voted'){demo.myChoice=[1,3];demo.alreadyVoted=true}
+    setTimeout(function(){renderVote(demo)},250);
+    return;
+  }
+  var cb='cbVote_'+Math.random().toString(36).slice(2,10),done=false;
+  var sc=document.createElement('script');
+  function fail(){
+    if(done)return;done=true;clearTimeout(timer);
+    try{delete window[cb]}catch(e){}sc.remove();
+    $('vLoadCard').style.display='none';
+    $('vCard').style.display='block';
+    $('vTitle').textContent='⚠️ 票選載入失敗 Poll failed to load';
+    $('vTitleEn').textContent='';
+    $('vMode').textContent='';
+    $('vOpts').innerHTML='';
+    var banner=$('vBanner');banner.innerHTML='';
+    var b=document.createElement('div');b.className='banner err';
+    b.textContent='連不上票選內容，請按重新載入；還是不行就回群組重新按票選卡「我要投票」。\nCould not load the poll. Tap Retry, or go back and tap the poll card again.';
+    banner.appendChild(b);
+    $('vRetry').style.display='block';
+    $('submit').disabled=true;
+  }
+  var timer=setTimeout(fail,10000);
+  window[cb]=function(r){
+    if(done)return;
+    if(!r||!r.ok||!Array.isArray(r.options)||r.options.length<2){fail();return}
+    done=true;clearTimeout(timer);
+    try{delete window[cb]}catch(e){}sc.remove();
+    renderVote(r);
+  };
+  sc.onerror=fail;
+  sc.src=BACKEND+'?vote='+encodeURIComponent(pollId)+'&callback='+cb;
+  document.head.appendChild(sc);
+}
+function initVote(){
+  $('hTitle').textContent='🗳️ 投票 Vote';
+  $('hSub').textContent='點選立刻變色，送出就完成 Tap to select, then submit';
+  document.title='投票 Vote';
+  $('voteSec').style.display='block';
+  var sub=$('submit');sub.disabled=true;sub.textContent='✅ 送出投票 Submit vote';
+  $('vRetry').onclick=fetchVote;
+  fetchVote();
+  sub.onclick=function(){
+    var d=vState.data;
+    if(!d||vState.sending||vState.locked)return;
+    var choice=Array.from(vState.selected).sort(function(a,b){return a-b});
+    if(!choice.length){setMsg('⚠️ 請先點選一個選項 Please select an option first');return}
+    if(vState.storedChoice&&choice.join(',')===vState.storedChoice.slice().sort(function(a,b){return a-b}).join(',')){
+      setMsg('✅ 你已經送出這個選擇了，不用重複送；想改票請改選後再送出 Already submitted with this choice — change your pick to vote again','ok');
+      return;
+    }
+    var text='我已投票 I voted\n'+
+      '票選 Poll：'+pollId+'\n'+
+      '標題 Title：'+clean(d.title)+'\n'+
+      '選擇 Choice：'+choice.join(',');
+    vState.sending=true;sub.disabled=true;setMsg('送出中… Sending…','ok');
+    sendText(text,function(){
+      saveStored(choice);
+      vState.storedChoice=choice.slice();
+    }).then(function(sent){
+      vState.sending=false;
+      if(!sent)updateVoteUI();
+    });
+  };
+}
+
+/* ================= 入口 Entry ================= */
+if(mode==='create'){
+  initCreate();
+}else if(mode==='vote'){
+  if(!pollId){
+    showError('參數遺失（缺少票選編號），請回群組重新按票選卡「我要投票」。',
+              'Missing poll ID. Please go back and tap "Vote" on the poll card again.');
+  }else initVote();
+}else{
+  showError('參數遺失，請回群組重新按票選卡。',
+            'Missing parameters. Please go back and tap the poll card again.');
+}
+</script></body></html>
