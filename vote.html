@@ -566,8 +566,10 @@ function initVote(){
       setMsg('✅ 你已經送出這個選擇了，不用重複送；想改票請改選後再送出 Already submitted with this choice — change your pick to vote again','ok');
       return;
     }
+    var titleEn=clean(d.titleEn||'');
     var text='我已投票 I voted\n'+
-      '標題 Title：'+clean(d.title)+'\n'+
+      '標題 Title：'+clean(d.title)+
+      (titleEn&&titleEn!==clean(d.title)?' / '+titleEn:'')+'\n'+
       '選擇 Choice：'+choice.join(',');
     vState.sending=true;sub.disabled=true;setMsg('送出中… Sending…','ok');
     sendText(text,function(){
