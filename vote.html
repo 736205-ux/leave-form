@@ -567,7 +567,6 @@ function initVote(){
       return;
     }
     var text='我已投票 I voted\n'+
-      '票選 Poll：'+pollId+'\n'+
       '標題 Title：'+clean(d.title)+'\n'+
       '選擇 Choice：'+choice.join(',');
     vState.sending=true;sub.disabled=true;setMsg('送出中… Sending…','ok');
