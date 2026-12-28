@@ -96,13 +96,13 @@ button.choice .en{display:block;font-size:13px;color:#777;font-weight:400;margin
         <button type="button" class="pill" data-v="custom">自訂 Custom</button>
       </div>
       <div id="cCustomBox" style="display:none;margin-top:10px">
-        <input type="number" id="cCustom" min="2" max="10" step="1" inputmode="numeric" placeholder="自訂上限 Custom max（2～10）">
+        <input type="number" id="cCustom" min="2" max="20" step="1" inputmode="numeric" placeholder="自訂上限 Custom max（2～20）">
       </div>
     </div>
     <div class="hint" id="cLimitHint" style="display:none">單選不用填上限。No max needed for single choice.</div>
   </div>
   <div class="card">
-    <div class="lab">③ 選項 Options <small>（2～10 個，每個最多 40 字 2–10 options, max 40 characters each）</small></div>
+    <div class="lab">③ 選項 Options <small>（2～20 個，每個最多 40 字 2–20 options, max 40 characters each）</small></div>
     <div id="cOpts"></div>
     <button type="button" id="addOpt">＋ 新增選項 Add option</button>
     <div class="hint" id="cOptHint"></div>
@@ -266,9 +266,9 @@ function refreshCreate(){
     inp.placeholder='選項 '+(i+1)+' Option '+(i+1);
     inp.parentNode.querySelector('.del').disabled=inputs.length<=2;
   });
-  $('addOpt').disabled=inputs.length>=10;
-  $('cOptHint').textContent='目前 '+inputs.length+' 個選項（2～10 個）Currently '+inputs.length+' options (2–10)'+
-    (inputs.length>=10?'，已達上限 Max reached':'');
+  $('addOpt').disabled=inputs.length>=20;
+  $('cOptHint').textContent='目前 '+inputs.length+' 個選項（2～20 個）Currently '+inputs.length+' options (2–20)'+
+    (inputs.length>=20?'，已達上限 Max reached':'');
   var title=$('cTitle').value;
   $('cTitleCount').textContent=len(title)+'/60';
   // 摘要 Summary
@@ -325,7 +325,7 @@ function initCreate(){
   $('cCustom').addEventListener('input',refreshCreate);
   $('cTitle').addEventListener('input',function(){$('cTitle').classList.remove('bad');refreshCreate()});
   $('addOpt').onclick=function(){
-    if(optInputs().length>=10){setMsg('選項最多 10 個 Max 10 options');return}
+    if(optInputs().length>=20){setMsg('選項最多 20 個 Max 20 options');return}
     addOptionRow('');refreshCreate();
     var inputs=optInputs();inputs[inputs.length-1].focus();
   };
@@ -350,7 +350,7 @@ function validateCreate(){
   if(len(title)>60)return{msg:'標題最多 60 字 Title must be 60 characters or less',el:$('cTitle')};
   var inputs=optInputs();
   if(inputs.length<2)return{msg:'至少要有 2 個選項 At least 2 options are required',el:inputs[0]};
-  if(inputs.length>10)return{msg:'選項最多 10 個 Max 10 options',el:inputs[10]};
+  if(inputs.length>20)return{msg:'選項最多 20 個 Max 20 options',el:inputs[20]};
   var seen={},opts=[];
   for(var i=0;i<inputs.length;i++){
     var v=clean(inputs[i].value);
@@ -362,8 +362,8 @@ function validateCreate(){
   }
   if(cState.mode==='multi'){
     var lim=currentLimit();
-    if(lim===null||lim<2||lim>10)
-      return{msg:'複選上限請填 2～10 的數字 Max choices must be a number from 2 to 10',el:$('cCustom')};
+    if(lim===null||lim<2||lim>20)
+      return{msg:'複選上限請填 2～20 的數字 Max choices must be a number from 2 to 20',el:$('cCustom')};
     if(lim!==Infinity&&lim>opts.length)
       return{msg:'複選上限不能大於選項數（目前 '+opts.length+' 個），請加選項或改上限 Max cannot exceed the number of options ('+opts.length+')',
              el:cState.limit==='custom'?$('cCustom'):null};
