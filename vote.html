@@ -12,6 +12,8 @@
 .lab{font-weight:700;font-size:16px;margin:2px 0 10px}.lab small{color:#777;font-weight:400}
 .hint{color:#777;font-size:13px;line-height:1.55;margin-top:8px}
 .count{color:#999;font-size:12px;text-align:right;margin-top:4px}
+textarea{width:100%;padding:13px;border:2px solid #e0e5e0;border-radius:12px;font-size:16px;background:#fff;color:#222;font-family:inherit;resize:vertical}
+textarea:focus{outline:none;border-color:#06C755}
 input[type=text],input[type=number]{width:100%;padding:13px;border:2px solid #e0e5e0;border-radius:12px;font-size:16px;background:#fff;color:#222}
 input:focus{outline:none;border-color:#06C755}
 input.bad{border-color:#e53935;background:#fff5f5}
@@ -40,6 +42,8 @@ button.sw.on{background:#06C755}button.sw.on::after{left:27px}
 .summary{background:#e9f9ef;border:1.5px dashed #06C755;border-radius:12px;padding:12px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 #vTitle{font-size:23px;font-weight:800;line-height:1.35;word-break:break-word}
 #vTitleEn{color:#555;font-size:15px;margin-top:3px;word-break:break-word}
+#vDesc{font-size:16px;line-height:1.6;margin-top:10px;white-space:pre-wrap;word-break:break-word;background:#f2fbf5;border-radius:12px;padding:12px}
+#vDescEn{color:#555;font-size:14px;line-height:1.55;margin-top:6px;white-space:pre-wrap;word-break:break-word}
 #vMode{color:#06a34a;font-weight:700;font-size:16px;margin:10px 0 12px}
 button.choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid #e0e5e0;background:#fff;border-radius:14px;padding:15px 14px;font-size:18px;margin-bottom:10px;cursor:pointer;transition:all .12s;-webkit-tap-highlight-color:transparent;color:#222}
 button.choice:active{transform:scale(.985)}
@@ -74,6 +78,13 @@ button.choice .en{display:block;font-size:13px;color:#777;font-weight:400;margin
   <div id="errText" style="white-space:pre-wrap;line-height:1.65"></div>
 </div>
 
+<!-- 修改載入 Edit loading -->
+<div class="card" id="eLoadCard" style="display:none">
+  <div class="spin"></div>
+  <div style="text-align:center;line-height:1.6">⏳ 正在載入現有票選，請稍等…<br>Loading current poll, please wait…</div>
+  <button type="button" id="eRetry" style="display:none;width:100%;padding:13px;border:0;border-radius:12px;background:#ff9800;color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px">🔄 重新載入 Retry</button>
+</div>
+
 <!-- 建立 Create -->
 <div id="createSec" style="display:none">
   <div class="card">
@@ -82,7 +93,13 @@ button.choice .en{display:block;font-size:13px;color:#777;font-weight:400;margin
     <div class="count" id="cTitleCount">0/60</div>
   </div>
   <div class="card">
-    <div class="lab">② 投票方式 Vote type</div>
+    <div class="lab">② 補充資料/說明 Description <small>（選填 Optional，最多 500 字 Max 500 characters）</small></div>
+    <textarea id="cDesc" rows="4" maxlength="500" placeholder="例如 e.g.：日期時間、地點、費用、注意事項… Date, place, fee, notes…"></textarea>
+    <div class="count" id="cDescCount">0/500</div>
+    <div class="hint">會顯示在票選卡標題下方，忘記填之後制定員還能按卡片「修改」補上。Shown under the poll title; the creator can add it later via Edit.</div>
+  </div>
+  <div class="card">
+    <div class="lab">③ 投票方式 Vote type</div>
     <div class="pills" id="cModePills">
       <button type="button" class="pill" data-v="single">○ 單選 Single</button>
       <button type="button" class="pill on" data-v="multi">● 複選 Multiple</button>
@@ -102,13 +119,13 @@ button.choice .en{display:block;font-size:13px;color:#777;font-weight:400;margin
     <div class="hint" id="cLimitHint" style="display:none">單選不用填上限。No max needed for single choice.</div>
   </div>
   <div class="card">
-    <div class="lab">③ 選項 Options <small>（2～20 個，每個最多 40 字 2–20 options, max 40 characters each）</small></div>
+    <div class="lab">④ 選項 Options <small>（2～20 個，每個最多 40 字 2–20 options, max 40 characters each）</small></div>
     <div id="cOpts"></div>
     <button type="button" id="addOpt">＋ 新增選項 Add option</button>
     <div class="hint" id="cOptHint"></div>
   </div>
   <div class="card">
-    <div class="lab">④ 其他設定 More settings</div>
+    <div class="lab">⑤ 其他設定 More settings</div>
     <div class="switchrow">
       <div class="txt">投票後可改票<small>Allow changing vote after voting</small></div>
       <div class="state" id="swChangeState">開 On</div>
@@ -137,6 +154,8 @@ button.choice .en{display:block;font-size:13px;color:#777;font-weight:400;margin
     <div id="vBanner"></div>
     <div id="vTitle"></div>
     <div id="vTitleEn"></div>
+    <div id="vDesc" style="display:none"></div>
+    <div id="vDescEn" style="display:none"></div>
     <div id="vMode"></div>
     <div id="vOpts"></div>
     <div class="hint">單選時點另一個會自動換；複選超過上限會提醒擋下。<br>Single: tapping another option switches. Multiple: picks over the max are blocked.<br>每人一票 One vote per person。</div>
@@ -195,6 +214,7 @@ $('dbg').textContent='vote.html'+(mode?' mode='+mode:' no-mode')+(pollId?' id='+
 function setMsg(t,cls){var m=$('msg');m.textContent=t||'';m.className=cls||''}
 function clean(s){return String(s==null?'':s).replace(/[\r\n]+/g,' ').replace(/\s+/g,' ').trim()}
 function len(s){return Array.from(String(s)).length}
+function parseBool(v,def){if(v===undefined||v===null)return def;return v===true||v===1||v==='1'||v==='true'}
 
 var liffReady=false;
 var liffInit=(window.liff)?liff.init({liffId:LIFF_ID}).then(function(){liffReady=true}).catch(function(e){console.log('[vote] liff init err',e)}):Promise.resolve();
@@ -231,11 +251,14 @@ function showError(zh,en){
 }
 
 /* ================= 建立模式 Create ================= */
-var cState={mode:'multi',limit:'2',change:true,names:true,sending:false};
+var cState={mode:'multi',limit:'2',change:true,names:true,sending:false,origTitle:'',edit:false,ver:''};
+function descVal(){return String($('cDesc').value||'').replace(/\r\n/g,'\n')
+  .replace(/(標題\s*Title|原標題\s*Original title|說明\s*Description|模式\s*Mode|改票\s*Change|名單\s*Names|選項\s*Options|版本\s*Version|對照\s*Map)[：:]/gi,'$1 :')
+  .trim().slice(0,500)}
 
 function optInputs(){return Array.prototype.slice.call(document.querySelectorAll('#cOpts input'))}
-function addOptionRow(value){
-  var row=document.createElement('div');row.className='optrow';
+function addOptionRow(value,orig){
+  var row=document.createElement('div');row.className='optrow';row.dataset.orig=orig||0;
   var no=document.createElement('div');no.className='no';
   var inp=document.createElement('input');inp.type='text';inp.maxLength=40;
   inp.placeholder='選項 Option';inp.value=value||'';
@@ -276,8 +299,10 @@ function refreshCreate(){
   var modeTxt=cState.mode==='single'?'單選 Single choice'
     :'複選 Multiple choices'+(lim===Infinity?'，不限 Unlimited':(lim?'，最多選 '+lim+' 個 Max '+lim:'，上限未填 Max not set'));
   var opts=inputs.map(function(inp,i){return (i+1)+'. '+(clean(inp.value)||'（未填 Not filled）')});
+  $('cDescCount').textContent=len($('cDesc').value)+'/500';
   $('cSummary').textContent=
     '標題 Title：'+(clean(title)||'（未填 Not filled）')+'\n'+
+    (descVal()?'說明 Description：\n'+descVal()+'\n':'')+
     '方式 Type：'+modeTxt+'\n'+
     '可改票 Change vote：'+(cState.change?'開 On':'關 Off')+'　顯示名單 Show names：'+(cState.names?'開 On':'關 Off')+'\n'+
     '選項 Options：\n'+opts.join('\n');
@@ -304,6 +329,7 @@ function initCreate(){
   addOptionRow('');addOptionRow('');addOptionRow('');addOptionRow('');
   if(mock){
     $('cTitle').value='尾牙餐廳選哪家？';
+    $('cDesc').value='日期：1/20 晚上6點半\n費用：公司全額補助';
     var demo=['海港城自助餐','王品牛排','饗食天堂','自己煮火鍋'];
     optInputs().forEach(function(inp,i){inp.value=demo[i]||''});
   }
@@ -324,6 +350,7 @@ function initCreate(){
   });
   $('cCustom').addEventListener('input',refreshCreate);
   $('cTitle').addEventListener('input',function(){$('cTitle').classList.remove('bad');refreshCreate()});
+  $('cDesc').addEventListener('input',refreshCreate);
   $('addOpt').onclick=function(){
     if(optInputs().length>=20){setMsg('選項最多 20 個 Max 20 options');return}
     addOptionRow('');refreshCreate();
@@ -362,7 +389,7 @@ function validateCreate(){
   }
   if(cState.mode==='multi'){
     var lim=currentLimit();
-    if(lim===null||lim<2||lim>20)
+    if(lim!==Infinity&&(lim===null||lim<2||lim>20))
       return{msg:'複選上限請填 2～20 的數字 Max choices must be a number from 2 to 20',el:$('cCustom')};
     if(lim!==Infinity&&lim>opts.length)
       return{msg:'複選上限不能大於選項數（目前 '+opts.length+' 個），請加選項或改上限 Max cannot exceed the number of options ('+opts.length+')',
@@ -378,16 +405,36 @@ function submitCreate(){
     if(r.el){r.el.classList.add('bad');r.el.focus();r.el.scrollIntoView({behavior:'smooth',block:'center'})}
     return;
   }
+  if(cState.edit&&!cState.ver){
+    setMsg('⚠️ 表單版本遺失，不能儲存，請回群組重新按「✏️ 修改 Edit」。 Form version missing; please tap Edit on the card again.');
+    return;
+  }
+  if(cState.edit&&optInputs().length!==r.opts.length){
+    setMsg('⚠️ 選項對照數量不一致，請回群組重新按「✏️ 修改 Edit」。 Option map mismatch; please tap Edit again.');
+    return;
+  }
   setMsg('');
   var modeStr=cState.mode==='single'?'single'
     :'multi:'+(currentLimit()===Infinity?'unlimited':currentLimit());
-  var lines=[
+  var lines=cState.edit?[
+    '修改票選 Edit poll',
+    '原標題 Original title：'+cState.origTitle,
+    '版本 Version：'+cState.ver,
+    '標題 Title：'+r.title,
+    '說明 Description：',
+    descVal(),
+  ]:[
     '建立票選 Create poll',
     '標題 Title：'+r.title,
+    '說明 Description：',
+    descVal(),
+  ];
+  lines=lines.concat([
     '模式 Mode：'+modeStr,
     '改票 Change：'+(cState.change?1:0)+' 名單 Names：'+(cState.names?1:0),
+  ].concat(cState.edit?['對照 Map：'+optInputs().map(function(inp){return inp.parentNode.dataset.orig||0}).join(',')]:[]).concat([
     '選項 Options：'
-  ];
+  ]));
   r.opts.forEach(function(o,i){lines.push((i+1)+'. '+o)});
   var text=lines.join('\n');
   cState.sending=true;$('submit').disabled=true;setMsg('送出中… Sending…','ok');
@@ -397,14 +444,21 @@ function submitCreate(){
 }
 
 /* ================= 投票模式 Vote ================= */
-var vState={data:null,selected:new Set(),sending:false,locked:false,storedChoice:null};
+var vState={data:null,selected:new Set(),sending:false,locked:false,storedChoice:null,backendChoice:null,ver:''};
 function storedKey(){return 'voteSent_'+pollId}
-function loadStored(){
+function loadStored(ver){
+  // v234 必修：本機紀錄綁版本碼。票選被修改後版本不同（或舊紀錄無版本）
+  // 一律視為無紀錄：不預選、不鎖、不用舊選擇擋送出，避免序號錯位。
   try{var raw=localStorage.getItem(storedKey());if(!raw)return null;
-    var o=JSON.parse(raw);return Array.isArray(o.choice)?o.choice:null}catch(e){return null}
+    var o=JSON.parse(raw);
+    if(!ver||!o||o.ver!==ver||!Array.isArray(o.choice)){
+      try{localStorage.removeItem(storedKey())}catch(e2){}
+      return null;
+    }
+    return o.choice}catch(e){return null}
 }
-function saveStored(choice){
-  try{localStorage.setItem(storedKey(),JSON.stringify({choice:choice,ts:Date.now()}))}catch(e){}
+function saveStored(choice,ver){
+  try{localStorage.setItem(storedKey(),JSON.stringify({choice:choice,ver:ver||'',ts:Date.now()}))}catch(e){}
 }
 function normLimit(d){
   if(d.mode==='single')return 1;
@@ -415,7 +469,7 @@ function normLimit(d){
   return Math.min(lim,(d.options||[]).length||lim);
 }
 function renderVote(d){
-  vState.data=d;
+  vState.data=d;vState.ver=d.ver||'';
   var options=Array.isArray(d.options)?d.options:[];
   var isSingle=d.mode==='single';
   var lim=normLimit(d);
@@ -425,15 +479,19 @@ function renderVote(d){
   $('vRetry').style.display='none';
   $('vTitle').textContent=clean(d.title)||'票選 Poll';
   $('vTitleEn').textContent=d.titleEn?clean(d.titleEn):'';
+  var vd=$('vDesc'),vde=$('vDescEn');
+  if(d.desc){vd.style.display='block';vd.textContent='📝 '+String(d.desc)}else vd.style.display='none';
+  if(d.descEn&&d.descEn!==d.desc){vde.style.display='block';vde.textContent=String(d.descEn)}else vde.style.display='none';
   document.title=(clean(d.title)||'投票 Vote')+'｜投票 Vote';
 
-  // 已投狀態：後端 myChoice / alreadyVoted 優先，其次本機紀錄（只預選，不永久鎖，後端判定為準）
+  // 已投狀態只看後端 myChoice / alreadyVoted；本機紀錄只預選提示，不鎖、不擋重送
   var myChoice=Array.isArray(d.myChoice)?d.myChoice:null;
-  var stored=loadStored();
-  vState.storedChoice=myChoice&&myChoice.length?myChoice.slice():(stored?stored.slice():null);
-  var alreadyVoted=!!(d.alreadyVoted||(myChoice&&myChoice.length)||(stored&&stored.length));
+  var stored=loadStored(d.ver||'');
+  vState.backendChoice=myChoice&&myChoice.length?myChoice.slice():null;
+  vState.storedChoice=stored&&stored.length?stored.slice():null;
+  var alreadyVoted=!!(d.alreadyVoted||vState.backendChoice);
   var allowChange=d.canChange!==undefined?d.canChange:(d.allowChange!==undefined?d.allowChange:d.change);
-  var canChange=allowChange===undefined||allowChange===null?true:!!(allowChange===true||allowChange===1||allowChange==='1');
+  var canChange=parseBool(allowChange,true);
   vState.locked=!!d.closed||(alreadyVoted&&!canChange);
 
   var banner=$('vBanner');banner.innerHTML='';
@@ -443,9 +501,11 @@ function renderVote(d){
   if(d.closed)addBanner('warn','🔒 這張票選已結束，不能再投票。\nThis poll is closed. Voting has ended.');
   else if(alreadyVoted&&!canChange)addBanner('warn','✅ 你已經投過票了，這張票選不能改票。\nYou already voted, and this poll does not allow changing votes.');
   else if(alreadyVoted)addBanner('info','✅ 你已經投過票了，可改選後再送出改票。\nYou already voted. Pick again and submit to change your vote.');
+  else if(vState.storedChoice)addBanner('info','📱 本機紀錄顯示你上次選了這些，已幫你預選；是否已投以系統紀錄為準，確認後可直接送出。\nThis device remembers your last pick and pre-selected it. The system record is what counts — you can submit as-is.');
 
   vState.selected=new Set();
-  if(vState.storedChoice)vState.storedChoice.forEach(function(n){
+  var preChoice=vState.backendChoice||vState.storedChoice;
+  if(preChoice)preChoice.forEach(function(n){
     n=parseInt(n,10);if(n>=1&&n<=options.length)vState.selected.add(n);
   });
   if(isSingle&&vState.selected.size>1)vState.selected=new Set([Array.from(vState.selected)[0]]);
@@ -498,9 +558,9 @@ function updateVoteUI(){
     :'複選 Multiple choices'+(lim===Infinity?'，不限個數 Unlimited picks':'，最多選 '+lim+' 個 Max '+lim+' choices'))
     +'（已選 Selected '+n+'/'+limTxt+'）';
   var sub=$('submit');
-  var changed=vState.storedChoice&&
+  var changed=vState.backendChoice&&
     Array.from(vState.selected).sort(function(a,b){return a-b}).join(',')!==
-    vState.storedChoice.slice().sort(function(a,b){return a-b}).join(',');
+    vState.backendChoice.slice().sort(function(a,b){return a-b}).join(',');
   sub.textContent=d.closed?'🔒 已結束 Closed'
     :(vState.locked?'✅ 已投票 Already voted'
     :(changed?'✅ 送出改票 Submit change':'✅ 送出投票 Submit vote'));
@@ -511,7 +571,8 @@ function fetchVote(){
   $('vCard').style.display='none';
   $('submit').disabled=true;setMsg('');
   if(mock){
-    var demo={ok:true,title:'尾牙餐廳選哪家？',titleEn:'Which restaurant for the year-end party?',
+    var demo={ok:true,ver:'MOCKVER',title:'尾牙餐廳選哪家？',titleEn:'Which restaurant for the year-end party?',
+      desc:'日期：1/20 晚上6點半，費用公司全額補助',descEn:'Jan 20, 6:30 PM, fully covered by the company',
       mode:mock==='single'?'single':'multi',limit:2,closed:mock==='closed',
       options:[{t:'海港城自助餐',en:'Harbour City Buffet'},{t:'王品牛排',en:'Wang Steak'},
                {t:'饗食天堂',en:'Eatogether'},{t:'自己煮火鍋',en:'Hot pot at home'}]};
@@ -537,7 +598,7 @@ function fetchVote(){
     $('vRetry').style.display='block';
     $('submit').disabled=true;
   }
-  var timer=setTimeout(fail,10000);
+  var timer=setTimeout(fail,20000);
   window[cb]=function(r){
     if(done)return;
     if(!r||!r.ok||!Array.isArray(r.options)||r.options.length<2){fail();return}
@@ -562,18 +623,20 @@ function initVote(){
     if(!d||vState.sending||vState.locked)return;
     var choice=Array.from(vState.selected).sort(function(a,b){return a-b});
     if(!choice.length){setMsg('⚠️ 請先點選一個選項 Please select an option first');return}
-    if(vState.storedChoice&&choice.join(',')===vState.storedChoice.slice().sort(function(a,b){return a-b}).join(',')){
+    if(!vState.ver){setMsg('⚠️ 表單版本遺失，不能送出，請回群組重新按「我要投票」。 Form version missing; please tap Vote on the card again.');return}
+    if(vState.backendChoice&&choice.join(',')===vState.backendChoice.slice().sort(function(a,b){return a-b}).join(',')){
       setMsg('✅ 你已經送出這個選擇了，不用重複送；想改票請改選後再送出 Already submitted with this choice — change your pick to vote again','ok');
       return;
     }
     var titleEn=clean(d.titleEn||'');
     var text='我已投票 I voted\n'+
+      '版本 Version：'+vState.ver+'\n'+
       '標題 Title：'+clean(d.title)+
       (titleEn&&titleEn!==clean(d.title)?' / '+titleEn:'')+'\n'+
       '選擇 Choice：'+choice.join(',');
     vState.sending=true;sub.disabled=true;setMsg('送出中… Sending…','ok');
     sendText(text,function(){
-      saveStored(choice);
+      saveStored(choice,vState.ver);
       vState.storedChoice=choice.slice();
     }).then(function(sent){
       vState.sending=false;
@@ -582,9 +645,116 @@ function initVote(){
   };
 }
 
+/* ================= 修改模式 Edit（v234 預填現有票選） ================= */
+function setPill(elId,v){
+  Array.prototype.forEach.call($(elId).children,function(x){
+    var on=x.dataset.v===String(v);x.classList.toggle('on',on);
+    x.textContent=x.textContent.replace(/^[○●]\s*/,'');
+    if(elId==='cModePills')x.textContent=(on?'● ':'○ ')+x.textContent;
+  });
+}
+function setSwitch(btnId,stateId,on){
+  $(btnId).classList.toggle('on',!!on);
+  $(btnId).setAttribute('aria-checked',String(!!on));
+  var st=$(stateId);st.textContent=on?'開 On':'關 Off';st.classList.toggle('off',!on);
+}
+function applyEditData(d){
+  $('eLoadCard').style.display='none';
+  $('createSec').style.display='block';
+  cState.edit=true;cState.ver=d.ver||'';
+  cState.origTitle=clean(d.title)+(d.titleEn&&clean(d.titleEn)!==clean(d.title)?' / '+clean(d.titleEn):'');
+  $('cTitle').value=d.title||'';
+  $('cDesc').value=d.desc||'';
+  cState.mode=d.mode==='single'?'single':'multi';
+  setPill('cModePills',cState.mode);
+  var single=cState.mode==='single';
+  $('cLimitBox').classList.toggle('dim',single);
+  Array.prototype.forEach.call($('cLimitPills').children,function(b){b.disabled=single});
+  $('cCustom').disabled=single;
+  $('cLimitHint').style.display=single?'block':'none';
+  var lim=d.limit;
+  if(!single){
+    if(lim===0||lim===null||lim===undefined||lim==='unlimited'){cState.limit='unlimited'}
+    else if(String(lim)==='2'||String(lim)==='3'){cState.limit=String(lim)}
+    else{cState.limit='custom';$('cCustom').value=lim}
+    setPill('cLimitPills',cState.limit);
+    $('cCustomBox').style.display=cState.limit==='custom'?'block':'none';
+  }
+  $('cOpts').innerHTML='';
+  (d.options||[]).forEach(function(o,i){addOptionRow(o&&o.t?o.t:'',i+1)});
+  while(optInputs().length<2)addOptionRow('');
+  cState.change=parseBool(d.canChange,true);
+  cState.names=parseBool(d.showNames,true);
+  setSwitch('swChange','swChangeState',cState.change);
+  setSwitch('swNames','swNamesState',cState.names);
+  if(d.closed){
+    setMsg('🔒 這張票選已結束，不能再修改。 This poll is closed and cannot be edited.');
+    $('submit').disabled=true;
+  }else if(!cState.ver){
+    // v234 必修：ver 原值載入失敗（後端沒回版本碼）不能送，怕改錯張
+    setMsg('⚠️ 表單版本載入失敗，不能儲存，請回群組重新按「✏️ 修改 Edit」。 Form version failed to load; please tap Edit again.');
+    $('submit').disabled=true;
+  }
+  refreshCreate();
+}
+function initEdit(){
+  initCreate();
+  $('createSec').style.display='none';
+  $('eLoadCard').style.display='block';
+  $('eRetry').style.display='none';
+  $('eRetry').onclick=loadEdit;
+  cState.edit=true;
+  $('hTitle').textContent='✏️ 修改票選 Edit Poll';
+  $('hSub').textContent='已預填現有內容，改好送出存回同一張，已投票保留 Prefilled — saving updates the same poll, votes are kept';
+  document.title='修改票選 Edit Poll';
+  var sub=$('submit');sub.textContent='✏️ 儲存修改 Save changes';sub.disabled=true;
+  loadEdit();
+}
+function loadEdit(){
+  var sub=$('submit');sub.disabled=true;
+  $('createSec').style.display='none';
+  $('eLoadCard').style.display='block';
+  $('eRetry').style.display='none';
+  setMsg('⏳ 正在載入現有票選… Loading current poll…','ok');
+  if(mock){
+    setTimeout(function(){
+      applyEditData({ok:true,ver:'MOCKVER',title:'林董豪宅來聚會',titleEn:"Gathering at Director Lin's mansion",
+        desc:'',mode:'single',limit:1,canChange:true,showNames:true,closed:false,
+        options:[{t:'參加'},{t:'不克參加'},{t:'我還在想'}]});
+      sub.disabled=false;setMsg('');
+    },250);
+    return;
+  }
+  var cb='cbEdit_'+Math.random().toString(36).slice(2,10),done=false;
+  var sc=document.createElement('script');
+  function fail(){
+    if(done)return;done=true;clearTimeout(timer);
+    try{delete window[cb]}catch(e){}sc.remove();
+    $('eRetry').style.display='block';
+    setMsg('⚠️ 載入現有票選失敗，請按重新載入；還是不行就回群組重新按「修改 Edit」。 Could not load the poll. Tap Retry, or go back and tap Edit again.');
+  }
+  var timer=setTimeout(fail,20000);
+  window[cb]=function(r){
+    if(done)return;
+    if(!r||!r.ok||!Array.isArray(r.options)){fail();return}
+    done=true;clearTimeout(timer);
+    try{delete window[cb]}catch(e){}sc.remove();
+    applyEditData(r);
+    if(!r.closed&&r.ver){sub.disabled=false;setMsg('')}
+  };
+  sc.onerror=fail;
+  sc.src=BACKEND+'?vote='+encodeURIComponent(pollId)+'&callback='+cb;
+  document.head.appendChild(sc);
+}
+
 /* ================= 入口 Entry ================= */
 if(mode==='create'){
   initCreate();
+}else if(mode==='edit'){
+  if(!pollId){
+    showError('參數遺失（缺少票選編號），請回群組重新按票選卡「修改 Edit」。',
+              'Missing poll ID. Please go back and tap "Edit" on the poll card again.');
+  }else initEdit();
 }else if(mode==='vote'){
   if(!pollId){
     showError('參數遺失（缺少票選編號），請回群組重新按票選卡「我要投票」。',
